@@ -39,10 +39,12 @@
     var actions;
 
     if (kind === 'pl') {
+      var incCount = pl.rows.filter(function (r) { return r.included !== false; }).length;
       title = pl.name || ('Playlist ' + (pi + 1));
       sub = pl.rows.length + (pl.rows.length === 1 ? ' row' : ' rows') +
         ' · ' + U.fmtTime(M.playbackDuration(pl));
       actions =
+        sheetAction('pl-eq', 'Equalize dB', '', incCount < 2, 'equalizer') +
         sheetAction('pl-preset', 'Add starter preset', '', false, 'sparkles') +
         sheetAction('pl-wav', 'Export WAV', '', false, 'export') +
         sheetAction('pl-dup', 'Duplicate playlist', '', false, 'copy') +
@@ -247,6 +249,9 @@
     switch (act) {
       case 'pl-play':
         U.togglePlay(pi);
+        break;
+      case 'pl-eq':
+        U.equalizePlaylist(pi);
         break;
       case 'pl-dup':
         U.duplicatePlaylist(pi);

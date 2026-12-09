@@ -53,9 +53,11 @@ without browser chrome, keeps its own icon, and works offline after the first lo
   the menu opens **upward** from the dock. New playlist, **Starter presets**
   (Delta sleep, Theta meditation, Schumann grounding, Alpha focus, Gamma
   alertness in `.hfc` format), and `.hfc` loading live in it.
-- A playlist's or row's `⋯` opens a **bottom action sheet** (export, duplicate,
-  move, save, load, delete). Delete asks for confirmation in the same sheet.
-  Escape, the backdrop and **Cancel** close it.
+- A playlist's or row's `⋯` opens a **bottom action sheet** (equalize dB,
+  starter presets, export, duplicate, move, save, load, delete). Delete asks
+  for confirmation in the same sheet. Escape, the backdrop and **Cancel** close
+  it. **Equalize dB** matches desktop's ISO 61672 A-weighted RMS loudness
+  normalization across included rows.
 - **Reorder rows by touch:** long-press any row header (`350ms`) to lift and
   drag it to a new position (with auto-scroll near the top/dock edges), or use
   **Move up / Move down** in the row's `⋯` sheet.

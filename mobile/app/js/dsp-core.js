@@ -330,6 +330,93 @@
     }
   };
 
+  /* ── ISO 61672 A-weighting & perceptual row equalization ── */
+  function aWeightLinear(f) {
+    if (!(f > 0)) return 1.0;
+    var f2 = f * f;
+    var c1 = 20.6 * 20.6;
+    var c2 = 107.7 * 107.7;
+    var c3 = 737.9 * 737.9;
+    var c4 = 12194.0 * 12194.0;
+    var ra = (c4 * f2 * f2) /
+      ((f2 + c1) * Math.sqrt((f2 + c2) * (f2 + c3)) * (f2 + c4));
+    var f2k = 1000.0 * 1000.0;
+    var rak = (c4 * f2k * f2k) /
+      ((f2k + c1) * Math.sqrt((f2k + c2) * (f2k + c3)) * (f2k + c4));
+    return ra / rak;
+  }
+
+  /* Match playlist_forge/gui/playlist_ui.py::_equalize_db:
+     render a short unclipped preview of each included row at vol=100,
+     compute RMS * ISO A-weighting at the effective carrier frequency,
+     and return [{ index, vol }] scaled so the quietest row stays 100%. */
+  function equalizeRowsDb(rows, sr, dur) {
+    sr = sr || 44100;
+    dur = dur != null ? dur : 0.5;
+    var n = Math.floor(sr * dur);
+    if (!rows || !rows.length || n <= 0) return [];
+
+    var pairs = [];
+    for (var ri = 0; ri < rows.length; ri++) {
+      var raw = rows[ri];
+      if (!raw || raw.included === false) continue;
+      var row = normRow(raw);
+      var left100 = Object.assign({}, row.left, { vol: 100 });
+      var right100 = Object.assign({}, row.right, { vol: 100 });
+      var effCarrier;
+      var ovL = null;
+      var ovR = null;
+
+      if (row.binaural_on) {
+        effCarrier = row.bi_carrier;
+        ovL = {
+          carrier: row.bi_carrier - row.bi_bw / 2,
+          wave: row.bi_wave,
+          bw: row.bi_bw,
+          amp: row.bi_left_amp
+        };
+        ovR = {
+          carrier: row.bi_carrier + row.bi_bw / 2,
+          wave: row.bi_wave,
+          bw: row.bi_bw,
+          amp: row.bi_right_amp
+        };
+      } else {
+        var lc = left100.carrier;
+        var rc = right100.carrier;
+        effCarrier = (lc > 0 && rc > 0) ? (lc + rc) / 2 : Math.max(lc, rc);
+      }
+
+      var sumSq = 0;
+      for (var i = 0; i < n; i++) {
+        var t = i / sr;
+        var a = channelSample(left100, t, 'left', ovL);
+        var b = channelSample(right100, t, 'right', ovR);
+        var l = a[0] + b[0];
+        var r = a[1] + b[1];
+        sumSq += l * l + r * r;
+      }
+
+      var rms = Math.sqrt(sumSq / (2 * n));
+      var perceptual = rms * aWeightLinear(effCarrier);
+      if (perceptual > 0.0001) {
+        pairs.push({ index: ri, perceptual: perceptual });
+      }
+    }
+
+    if (!pairs.length) return [];
+    var minP = pairs[0].perceptual;
+    for (var j = 1; j < pairs.length; j++) {
+      if (pairs[j].perceptual < minP) minP = pairs[j].perceptual;
+    }
+
+    return pairs.map(function (item) {
+      var ratio = minP / item.perceptual;
+      var volPct = Math.max(1.0, Math.round(ratio * 1000) / 10);
+      return { index: item.index, vol: volPct };
+    });
+  }
+
   global.HFDSP = {
     WAVES: WAVES,
     num: num,
@@ -337,6 +424,8 @@
     osc: osc,
     channelSample: channelSample,
     sampleRow: sampleRow,
+    aWeightLinear: aWeightLinear,
+    equalizeRowsDb: equalizeRowsDb,
     Scheduler: Scheduler,
     Runner: Runner,
     normChannel: normChannel,

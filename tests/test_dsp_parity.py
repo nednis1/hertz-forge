@@ -287,3 +287,79 @@ def test_dsp_core_and_model_norm_row_parity():
     assert res["dspEmptyDuration"] == 0
     assert res["modelEmptyDuration"] == 1
     assert res["mappedDurations"] == [0, 0, 0]
+
+
+def test_a_weight_linear_parity():
+    from playlist_forge.gui.playlist_ui import PlaylistMixin
+
+    freqs = [0.0, 40.0, 110.0, 136.0, 256.0, 440.0, 1000.0, 2000.0]
+    py_vals = [PlaylistMixin._a_weight_linear(f) for f in freqs]
+    js_vals = _js_eval(
+        "return payload.freqs.map((f) => HFDSP.aWeightLinear(f));",
+        {"freqs": freqs},
+    )
+    np.testing.assert_allclose(py_vals, js_vals, atol=1e-12, rtol=1e-12)
+    assert js_vals[freqs.index(1000.0)] == pytest.approx(1.0)
+
+
+def test_equalize_db_parity_with_desktop():
+    from playlist_forge.gui.playlist_ui import PlaylistMixin
+
+    # Mix of low binaural carrier, mid AM sine, high sawtooth, plus one excluded row.
+    r1 = RowConfig()
+    r1.binaural_on = True
+    r1.bi_carrier = 136.0
+    r1.bi_wave = "sine"
+    r1.bi_bw = 4.0
+    r1.bi_left_amp = 0.0
+    r1.bi_right_amp = 0.0
+
+    r2 = RowConfig()
+    r2.binaural_on = False
+    r2.left.carrier = 440.0
+    r2.left.wave = "sine"
+    r2.left.bw_freq = 40.0
+    r2.left.amp_val = 100.0
+    r2.right.carrier = 440.0
+    r2.right.wave = "sine"
+    r2.right.bw_freq = 40.0
+    r2.right.amp_val = 100.0
+
+    r3 = RowConfig()
+    r3.binaural_on = False
+    r3.left.carrier = 880.0
+    r3.left.wave = "triangle"
+    r3.left.bw_freq = 10.0
+    r3.left.amp_val = 60.0
+    r3.right.carrier = 880.0
+    r3.right.wave = "triangle"
+    r3.right.bw_freq = 10.0
+    r3.right.amp_val = 60.0
+
+    r_excl = RowConfig()
+    r_excl.included = False
+    r_excl.left.vol = 33.0
+    r_excl.right.vol = 33.0
+
+    pl = Playlist()
+    pl.rows = [r1, r2, r3, r_excl]
+    js_rows = []
+    for r in pl.rows:
+        d = row_to_dict(r)["row"]
+        d["included"] = r.included
+        js_rows.append(d)
+
+    # Run desktop PlaylistMixin._equalize_db directly on a minimal container dict
+    dummy = PlaylistMixin()
+    dummy._equalize_db({"playlist": pl, "slots": []})
+    py_vols = [r1.left.vol, r2.left.vol, r3.left.vol]
+
+    js_res = _js_eval(
+        "return HFDSP.equalizeRowsDb(payload.rows);",
+        {"rows": js_rows},
+    )
+
+    assert [item["index"] for item in js_res] == [0, 1, 2]
+    assert [item["vol"] for item in js_res] == pytest.approx(py_vols, abs=0.1)
+    assert r_excl.left.vol == 33.0
+    assert min(py_vols) < max(py_vols) == 100.0

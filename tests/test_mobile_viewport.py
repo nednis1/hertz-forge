@@ -350,3 +350,40 @@ def test_mobile_touch_drag_reorder_rows(browser, mobile_server_url):
         assert not errors, f"Runtime errors during drag reorder: {errors}"
     finally:
         context.close()
+
+
+def test_mobile_equalize_db_sheet_action(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 320, "height": 568}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        # Add a low-carrier binaural preset (136 Hz) alongside the default 440 Hz row
+        page.locator("#btnMenu").click()
+        page.locator("#btnPresets").click()
+        page.locator('[data-sheet-preset="delta-sleep"]').click()
+
+        # Trigger Equalize dB from the playlist bottom action sheet
+        page.locator('[data-act="pl-more"]').first.click()
+        assert page.locator('[data-sheet-act="pl-eq"]').is_enabled()
+        page.locator('[data-sheet-act="pl-eq"]').click()
+        assert not page.locator("#sheetWrap").is_visible()
+
+        vols = page.evaluate(
+            "() => window.HFUI.state.playlists[0].rows.map((r) => [r.left.vol, r.right.vol])"
+        )
+        # Quietest (136 Hz binaural) keeps 100%; louder 440 Hz row is brought down
+        assert vols[1] == [100, 100]
+        assert vols[0][0] == vols[0][1] < 100
+        assert "Equalized dB" in page.locator("#dockInfo").inner_text()
+
+        overflow = page.evaluate(
+            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
+        )
+        assert overflow["sw"] <= overflow["iw"]
+        assert not errors, f"Runtime errors during Equalize dB: {errors}"
+    finally:
+        context.close()

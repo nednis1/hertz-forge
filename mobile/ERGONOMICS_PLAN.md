@@ -504,6 +504,9 @@ minimum target sizes at the listed viewports.
   completes so normal vertical scrolling is unaffected), lifted-row styling,
   drop-slot highlight, viewport-edge auto-scroll, and `moveRowTo()` keeping
   active playback index in sync without adding horizontal crowding at 320px.
+- **Equalize dB (follow-up).** `dsp-core.js` exports `aWeightLinear()` (ISO
+  61672) and `equalizeRowsDb()` matching desktop `PlaylistMixin._equalize_db()`;
+  exposed as **Equalize dB** in the playlist `⋯` bottom sheet.
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had

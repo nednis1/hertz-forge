@@ -361,6 +361,27 @@
     setStatus('Deleted ' + pl.name);
   }
 
+  function equalizePlaylist(pi) {
+    var pl = state.playlists[pi];
+    if (!pl) return;
+    var results = global.HFDSP.equalizeRowsDb(pl.rows);
+    if (!results.length) {
+      setStatus('No audible rows to equalize.', 'warn');
+      return;
+    }
+    for (var i = 0; i < results.length; i++) {
+      var item = results[i];
+      var row = pl.rows[item.index];
+      if (!row) continue;
+      row.left.vol = item.vol;
+      row.right.vol = item.vol;
+    }
+    saveNow();
+    U.renderAll();
+    U.pushUpdate(pi);
+    setStatus('Equalized dB across ' + results.length + (results.length === 1 ? ' row' : ' rows'), 'ok');
+  }
+
   function addPresetRow(pi, presetId) {
     var preset = global.HFPresets && global.HFPresets.find(presetId);
     var pl = state.playlists[pi] || state.playlists[state.playlists.length - 1];
@@ -738,6 +759,7 @@
   U.effectiveCarrier = effectiveCarrier;
   U.duplicatePlaylist = duplicatePlaylist;
   U.dropPlaylist = dropPlaylist;
+  U.equalizePlaylist = equalizePlaylist;
   U.addPresetRow = addPresetRow;
   U.addPresetPlaylist = addPresetPlaylist;
   U.addRow = addRow;
