@@ -90,4 +90,7 @@ here, and the next session sees it immediately.
   already covered by the rules above.
 - At the end of every session, list the remaining entries in the reply, with the count.
 
-None.
+- [ ] 2026-12-09 mobile: Missing desktop `Equalize dB` perceptual loudness normalization (`playlist_forge/gui/playlist_ui.py` `_equalize_db`/`_a_weight_linear`) - implement ISO 61672 A-weighted RMS row-volume equalization in mobile with Python/JS parity tests.
+- [ ] 2026-12-09 mobile: Missing desktop `Test Stereo` L/R headphone check (`playlist_forge/gui/transport.py` `_test_stereo`) - add a Left-then-Right 880 Hz stereo check action to the mobile UI and verify across 320–412px.
+- [ ] 2026-12-09 mobile: Missing desktop playlist reordering (`playlist_forge/gui/interactions.py` `_reorder_playlists`) - add playlist move-up/down actions (and/or drag) in mobile while keeping playback queue/active index in sync.
+- [ ] 2026-12-09 mobile: Missing desktop cross-playlist row move (`playlist_forge/gui/interactions.py` `_move_row_cross`) - allow moving a row into another playlist from the mobile UI while keeping playback and row numbering in sync.
