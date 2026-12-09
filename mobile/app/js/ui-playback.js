@@ -10,6 +10,82 @@
   var updateTimer = 0;
   var pendingUpdate = -1;
   var wakeLock = null;
+  var lastMediaKey = '';
+
+  /* ── media session (lock-screen / headphone controls) ────── */
+
+  function setMediaHandler(action, fn) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.setActionHandler(action, fn);
+    } catch (e) {
+      /* browser does not support this Media Session action */
+    }
+  }
+
+  function bindMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    setMediaHandler('play', function () {
+      if (U.state.play) {
+        if (U.state.paused) togglePause();
+      } else {
+        onPlayAll();
+      }
+    });
+    setMediaHandler('pause', function () {
+      if (U.state.play && !U.state.paused) togglePause();
+    });
+    setMediaHandler('stop', function () {
+      if (U.state.play) stopPlayback(false);
+    });
+    syncMediaSession();
+  }
+
+  function syncMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    var ms = navigator.mediaSession;
+    var state = U.state;
+
+    if (!state.play) {
+      ms.playbackState = 'none';
+      if (lastMediaKey !== '') {
+        lastMediaKey = '';
+        try { ms.metadata = null; } catch (e) { /* ignore */ }
+      }
+      setMediaHandler('previoustrack', null);
+      setMediaHandler('nexttrack', null);
+      return;
+    }
+
+    ms.playbackState = state.paused ? 'paused' : 'playing';
+    setMediaHandler('previoustrack', canStep(-1) ? function () { stepPlaylist(-1); } : null);
+    setMediaHandler('nexttrack', canStep(1) ? function () { stepPlaylist(1); } : null);
+
+    var pl = state.playlists[state.play.pi];
+    if (!pl) return;
+    var ri = state.active.pi === state.play.pi ? state.active.ri : -1;
+    var row = ri >= 0 ? pl.rows[ri] : null;
+    var title = row ? (row.name || ('Row ' + (ri + 1))) : pl.name;
+    var artist = row ? (pl.name + ' · ' + U.rowSummary(row)) : pl.name;
+    var key = title + '\n' + artist;
+
+    if (key !== lastMediaKey && typeof global.MediaMetadata === 'function') {
+      lastMediaKey = key;
+      try {
+        ms.metadata = new global.MediaMetadata({
+          title: title,
+          artist: artist,
+          album: 'Hertz Forge',
+          artwork: [
+            { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }
+          ]
+        });
+      } catch (e) {
+        /* MediaMetadata construction is optional */
+      }
+    }
+  }
 
   /* ── engine payloads ─────────────────────────────────────── */
 
@@ -104,6 +180,7 @@
     }
 
     requestWakeLock();
+    syncMediaSession();
     U.setStatus('Playing ' + pl.name);
   }
 
@@ -113,6 +190,7 @@
     U.state.paused = false;
     U.state.active = { pi: -1, ri: -1 };
     releaseWakeLock();
+    syncMediaSession();
     U.renderAll();
     if (!silent) U.setStatus('Stopped');
   }
@@ -148,6 +226,7 @@
       }
       state.paused = true;
       releaseWakeLock();
+      syncMediaSession();
       U.syncChrome();
       U.setStatus('Paused · ' + pl.name);
       return;
@@ -160,6 +239,7 @@
     }
     state.paused = false;
     requestWakeLock();
+    syncMediaSession();
     U.syncChrome();
     U.setStatus('Playing ' + pl.name);
   }
@@ -243,6 +323,7 @@
         }
       }
       U.followActive();
+      syncMediaSession();
     }
 
     var curPl = state.playlists[pi];
@@ -326,4 +407,6 @@
   U.onFinished = onFinished;
   U.requestWakeLock = requestWakeLock;
   U.releaseWakeLock = releaseWakeLock;
+  U.bindMediaSession = bindMediaSession;
+  U.syncMediaSession = syncMediaSession;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -84,15 +84,15 @@
     "semantic_hash": "4cabd4e3cd1526945e2a14b4b98e9b0b"
   },
   "mobile/app/js/ui.js": {
-    "mtime": 1796824035.554363,
-    "seen": 1796824104.9983394,
-    "ast_hash": "ca10d74c47e0749f68d38ea6e88f70f5",
+    "mtime": 1796824689.217425,
+    "seen": 1796824757.718591,
+    "ast_hash": "80596cf80b0765574273bdd29cdf79b6",
     "semantic_hash": ""
   },
   "mobile/app/sw.js": {
-    "mtime": 1796824420.9683497,
-    "seen": 1796824461.8628109,
-    "ast_hash": "20fd8fc291f8f8c3e9f42611d14d0902",
+    "mtime": 1796824689.588014,
+    "seen": 1796824757.718592,
+    "ast_hash": "20fa998ec837d5df3c337e938a62e402",
     "semantic_hash": ""
   },
   "mobile/app/tools/make_icons.py": {
@@ -216,15 +216,15 @@
     "semantic_hash": "93d854af007d0a5ac547daa01b55b3cb"
   },
   "mobile/ERGONOMICS_PLAN.md": {
-    "mtime": 1794649561.4667747,
-    "seen": 1796821811.6299973,
-    "ast_hash": "24b1a3b78336b3cc5454a96e07505b41",
-    "semantic_hash": "24b1a3b78336b3cc5454a96e07505b41"
+    "mtime": 1796824690.2554872,
+    "seen": 1796824757.7186208,
+    "ast_hash": "8a0c21c87fcad0f425aaabf314c4c5d1",
+    "semantic_hash": ""
   },
   "mobile/README.md": {
-    "mtime": 1796824055.8532076,
-    "seen": 1796824104.99837,
-    "ast_hash": "125c6e83efe571360c357f2f96c997f9",
+    "mtime": 1796824689.903697,
+    "seen": 1796824757.7186217,
+    "ast_hash": "a9bd1f3a8dc3202e9841dcaa0a3c4363",
     "semantic_hash": ""
   },
   "mobile/app/index.html": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "tests/test_mobile_viewport.py": {
-    "mtime": 1796824056.2171128,
-    "seen": 1796824104.998365,
-    "ast_hash": "b62ad9c7dbd4a088099c87de4199b32c",
+    "mtime": 1796824736.38087,
+    "seen": 1796824757.7186162,
+    "ast_hash": "f1ecbcd56224cea52404af025167f641",
     "semantic_hash": ""
   },
   "requirements-dev.txt": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "mobile/app/js/ui-playback.js": {
-    "mtime": 1796824034.7700443,
-    "seen": 1796824104.998336,
-    "ast_hash": "cda88d629bd119bf33582eb7ce92b480",
+    "mtime": 1796824688.6898918,
+    "seen": 1796824757.7185872,
+    "ast_hash": "5479e5ae2f947e0559e2c7894bfa1b4a",
     "semantic_hash": ""
   },
   "mobile/app/js/ui-render.js": {

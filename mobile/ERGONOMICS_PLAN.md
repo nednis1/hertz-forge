@@ -489,6 +489,11 @@ minimum target sizes at the listed viewports.
   `prefers-reduced-motion` was already honoured; no change. Manifest shortcuts
   were not added — they need a route that starts playback, which is a bigger
   change than a device-polish pass.
+- **Media Session controls (follow-up).** `ui-playback.js` registers
+  `navigator.mediaSession` handlers (`play`, `pause`, `stop`, `previoustrack`,
+  `nexttrack`) and keeps `MediaMetadata` (active row title, playlist + summary,
+  app icons) and `playbackState` synced across play/pause/stop and track
+  transitions.
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had

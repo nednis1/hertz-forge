@@ -37,6 +37,9 @@ without browser chrome, keeps its own icon, and works offline after the first lo
   bottom.
 - **Pause** suspends the audio clock, so resuming continues from the exact
   position. **Stop** (the red ■ next to the transport) ends playback.
+- **Lock-screen & headphone controls:** where the browser supports the Media
+  Session API, playback updates lock-screen metadata (active row, playlist, and
+  app icon) and responds to play, pause, stop, previous, and next controls.
 - During playback the dock **follows the playing row** into view. If you scroll
   to edit something, it leaves the page alone for a few seconds, then follows
   again on the next track.

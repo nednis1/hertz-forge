@@ -610,6 +610,7 @@
 
     player.onStatus = U.onStatus;
     player.onFinished = U.onFinished;
+    U.bindMediaSession();
 
     window.addEventListener('scroll', U.noteScroll, { passive: true });
 

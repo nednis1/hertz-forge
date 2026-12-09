@@ -198,3 +198,68 @@ def test_mobile_service_worker_precaches_shell_and_worklet(browser, mobile_serve
             assert required in cached_paths, f"{required} was not precached by sw.js: {cached_paths}"
     finally:
         context.close()
+
+
+def test_mobile_media_session_handlers_and_metadata(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 393, "height": 852})
+    page = context.new_page()
+    # Spy on navigator.mediaSession.setActionHandler before app scripts run
+    page.add_init_script(
+        """(() => {
+          window.__msHandlers = {};
+          if ('mediaSession' in navigator) {
+            const orig = navigator.mediaSession.setActionHandler.bind(navigator.mediaSession);
+            navigator.mediaSession.setActionHandler = function (action, handler) {
+              window.__msHandlers[action] = typeof handler === 'function';
+              return orig(action, handler);
+            };
+          }
+        })();"""
+    )
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        res = page.evaluate(
+            """() => {
+              const supported = 'mediaSession' in navigator;
+              if (!supported) return { supported: false };
+              // Simulate active playback state and trigger syncMediaSession
+              window.HFUI.state.play = { pi: 0, mode: 'single' };
+              window.HFUI.state.active = { pi: 0, ri: 0 };
+              window.HFUI.state.paused = false;
+              window.HFUI.syncMediaSession();
+              const playingState = navigator.mediaSession.playbackState;
+              const playingMeta = navigator.mediaSession.metadata
+                ? { title: navigator.mediaSession.metadata.title, artist: navigator.mediaSession.metadata.artist, album: navigator.mediaSession.metadata.album }
+                : null;
+
+              window.HFUI.state.paused = true;
+              window.HFUI.syncMediaSession();
+              const pausedState = navigator.mediaSession.playbackState;
+
+              window.HFUI.state.play = null;
+              window.HFUI.syncMediaSession();
+              const stoppedState = navigator.mediaSession.playbackState;
+
+              return {
+                supported: true,
+                handlers: window.__msHandlers,
+                playingState,
+                playingMeta,
+                pausedState,
+                stoppedState,
+              };
+            }"""
+        )
+        assert res["supported"] is True
+        assert res["handlers"].get("play") is True
+        assert res["handlers"].get("pause") is True
+        assert res["handlers"].get("stop") is True
+        assert res["playingState"] == "playing"
+        assert res["playingMeta"]["album"] == "Hertz Forge"
+        assert "Playlist 1" in res["playingMeta"]["artist"]
+        assert res["pausedState"] == "paused"
+        assert res["stoppedState"] == "none"
+    finally:
+        context.close()
