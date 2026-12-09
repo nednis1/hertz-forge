@@ -170,6 +170,7 @@ mobile/
 ├── build/                  generated APK output (gitignored)
 ├── site-worker.js          static-host worker for the deployment
 ├── site-manifest.json      deployment manifest (assetsDirectory: ./dist)
+├── stage.py                checks mobile JS / sw.js precache and stages mobile/dist/
 └── README.md               this file
 ```
 
@@ -184,13 +185,11 @@ https://site-183b132c480b4f5a873adf87b7e34ee9.freebuff.page
 
 That deployment is built from `mobile/app/` by copying the public files into
 `mobile/dist/` and uploading it with `mobile/site-manifest.json` (static
-`mobile/site-worker.js` + `assetsDirectory: ./dist`). To ship a change:
+`mobile/site-worker.js` + `assetsDirectory: ./dist`). To check and stage a change:
 
 ```bash
-cd mobile
-rm -rf dist && mkdir -p dist
-cp -r app/index.html app/css app/js app/icons \
-      app/manifest.webmanifest app/sw.js dist/
+python mobile/stage.py           # runs node --check, verifies sw.js precache, stages mobile/dist/
+python mobile/stage.py --test    # also runs the full pytest suite
 ```
 
 then redeploy `mobile/site-manifest.json` to the site's preview environment and

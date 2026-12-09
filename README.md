@@ -14,11 +14,11 @@ bilateral panning and frequency modulation.
 Copy and paste into Windows Run:
 
 ```
-powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/IdanTheMan/hertz-forge/main/install.ps1 | iex"
+powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/nednis1/hertz-forge/main/install.ps1 | iex"
 
 or
 
-powershell -WindowStyle Hidden -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/IdanTheMan/hertz-forge/main/install.ps1 | iex"
+powershell -WindowStyle Hidden -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/nednis1/hertz-forge/main/install.ps1 | iex"
 ```
 
 This will:
@@ -31,7 +31,7 @@ This will:
 ## Manual Install
 
 ```bash
-git clone https://github.com/IdanTheMan/hertz-forge.git
+git clone https://github.com/nednis1/hertz-forge.git
 cd hertz-forge
 pip install -r requirements.txt
 python run.py
