@@ -38,8 +38,10 @@ def test_oscillator_parity_across_python_and_js(wave):
     freq = 220.0
     t = (np.arange(1, 257, dtype=np.float64) + 0.13) / sr
 
+    from hertz_forge.audio import osc as shared_osc
     from playlist_forge.engine import _osc as playlist_osc
 
+    assert playlist_osc is shared_osc
     py_playlist = playlist_osc(t, wave, freq)
 
     single = SingleEngine()
@@ -232,8 +234,8 @@ def test_dsp_core_and_model_norm_row_parity():
         },
     ]
 
-    # Out-of-range inputs are clamped by model.js; once normalized by model.js,
-    # dsp-core.js must preserve every DSP field identically.
+    # Both dsp-core.js and model.js share the same clamping and normalization;
+    # the only deliberate difference is missing duration default (0 vs 1).
     clamped_case = {
         "duration": -5,
         "bi_wave": "invalid_wave",
@@ -260,11 +262,14 @@ def test_dsp_core_and_model_norm_row_parity():
           dsp: pick(HFDSP.normRow(raw)),
           model: pick(HFModel.normRow(raw)),
         }));
-        const modelClamped = HFModel.normRow(payload.clamped);
         return {
           valid,
-          modelClamped: pick(modelClamped),
-          dspAfterModel: pick(HFDSP.normRow(modelClamped)),
+          dspClamped: pick(HFDSP.normRow(payload.clamped)),
+          modelClamped: pick(HFModel.normRow(payload.clamped)),
+          dspEmptyDuration: HFDSP.normRow({}).duration,
+          modelEmptyDuration: HFModel.normRow({}).duration,
+          // Verify Array.prototype.map(normRow) does not leak array index into duration
+          mappedDurations: [{}, {}, {}].map(HFDSP.normRow).map((r) => r.duration),
         };
         """,
         {"valid": valid_cases, "clamped": clamped_case},
@@ -273,9 +278,12 @@ def test_dsp_core_and_model_norm_row_parity():
     for pair in res["valid"]:
         assert pair["dsp"] == pair["model"]
 
+    assert res["dspClamped"] == res["modelClamped"]
     assert res["modelClamped"]["duration"] == 0
     assert res["modelClamped"]["right"]["vol"] == 100
     assert res["modelClamped"]["bi_wave"] == "sine"
     assert res["modelClamped"]["left"]["wave"] == "sine"
     assert res["modelClamped"]["left"]["carrier"] == 440
-    assert res["dspAfterModel"] == res["modelClamped"]
+    assert res["dspEmptyDuration"] == 0
+    assert res["modelEmptyDuration"] == 1
+    assert res["mappedDurations"] == [0, 0, 0]

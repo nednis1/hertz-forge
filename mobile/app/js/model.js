@@ -8,45 +8,15 @@
 (function (global) {
   'use strict';
 
-  var WAVES = ['sine', 'triangle', 'sawtooth', 'square'];
+  var DSP = global.HFDSP;
+  var WAVES = DSP.WAVES;
+  var num = DSP.num;
+  var clamp = DSP.clamp;
   var STORAGE_KEY = 'hertzforge.mobile.v1';
   var WAVE_SHORT = { sine: 'si', triangle: 'tri', sawtooth: 'saw', square: 'sq' };
 
-  function num(v, dflt) {
-    var n = +v;
-    return isFinite(n) ? n : dflt;
-  }
-  function clamp(v, lo, hi) {
-    return Math.min(hi, Math.max(lo, v));
-  }
-
   function newChannel() {
-    return {
-      carrier: 440,
-      wave: 'sine',
-      bw_freq: 40,
-      amp_val: 100,
-      bi_val: 0,
-      fm_on: false,
-      fm_offset_lo: -30,
-      fm_offset_hi: 40,
-      vol: 100
-    };
-  }
-
-  function normChannel(src) {
-    src = src || {};
-    return {
-      carrier: clamp(num(src.carrier, 440), 0, 2000),
-      wave: WAVES.indexOf(src.wave) >= 0 ? src.wave : 'sine',
-      bw_freq: clamp(num(src.bw_freq, 40), 0, 100),
-      amp_val: clamp(num(src.amp_val, 100), 0, 100),
-      bi_val: clamp(num(src.bi_val, 0), 0, 100),
-      fm_on: !!src.fm_on,
-      fm_offset_lo: clamp(num(src.fm_offset_lo, -30), -2000, 2000),
-      fm_offset_hi: clamp(num(src.fm_offset_hi, 40), -2000, 2000),
-      vol: clamp(num(src.vol, 100), 0, 100)
-    };
+    return DSP.normChannel();
   }
 
   function newRow(name) {
@@ -57,22 +27,12 @@
 
   function normRow(src) {
     src = src || {};
-    return {
-      name: typeof src.name === 'string' ? src.name : '',
-      included: src.included !== false,
-      duration: clamp(num(src.duration, 1), 0, 36000),
-      binaural_on: !!src.binaural_on,
-      bi_carrier: clamp(num(src.bi_carrier, 110), 0, 2000),
-      bi_wave: WAVES.indexOf(src.bi_wave) >= 0 ? src.bi_wave : 'sine',
-      bi_bw: clamp(num(src.bi_bw, 40), 0, 100),
-      bi_left_amp: clamp(num(src.bi_left_amp, 0), 0, 100),
-      bi_right_amp: clamp(num(src.bi_right_amp, 0), 0, 100),
-      sync_on: src.sync_on !== false,
-      adv_on: !!src.adv_on,
-      collapsed: !!src.collapsed,
-      left: normChannel(src.left),
-      right: normChannel(src.right)
-    };
+    var row = DSP.normRow(src, { defaultDuration: 1 });
+    row.name = typeof src.name === 'string' ? src.name : '';
+    row.sync_on = src.sync_on !== false;
+    row.adv_on = !!src.adv_on;
+    row.collapsed = !!src.collapsed;
+    return row;
   }
 
   function newPlaylist(name) {

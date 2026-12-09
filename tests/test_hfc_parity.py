@@ -15,6 +15,7 @@ from playlist_forge.config import (
 from playlist_forge.engine import RowConfig
 from tests._node_bridge import MOBILE_APP, run_node_json
 
+DSP_CORE_PATH = str(MOBILE_APP / "js" / "dsp-core.js").replace("\\", "/")
 MODEL_PATH = str(MOBILE_APP / "js" / "model.js").replace("\\", "/")
 
 
@@ -25,6 +26,7 @@ const vm = require('vm');
 const ctx = {{ Math, Number, String, Array, Object, Boolean, JSON, RegExp, Error, isFinite, isNaN }};
 ctx.globalThis = ctx;
 vm.createContext(ctx);
+vm.runInContext(fs.readFileSync({DSP_CORE_PATH!r}, 'utf8'), ctx);
 vm.runInContext(fs.readFileSync({MODEL_PATH!r}, 'utf8'), ctx);
 const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
 const result = (function(HFModel, payload) {{

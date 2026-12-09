@@ -30,6 +30,19 @@ def test_device_stereo(device_index, channels):
     sd.play(a, samplerate=sr, device=device_index, blocking=True)
 
 
+def osc(t, wave, freq):
+    p = 2 * np.pi * freq * t
+    if wave == "sine":
+        return np.sin(p)
+    if wave == "triangle":
+        return 2 * np.abs(2 * ((p / (2 * np.pi)) % 1) - 1) - 1
+    if wave == "sawtooth":
+        return 2 * ((p / (2 * np.pi)) % 1) - 1
+    if wave == "square":
+        return np.sign(np.sin(p))
+    return np.sin(p)
+
+
 class Engine:
     SR = 44100
 
@@ -52,12 +65,7 @@ class Engine:
     def binaural_right(self): return self.carrier + self.bw_freq / 2
 
     def _osc(self, t, f):
-        p = 2 * np.pi * f * t
-        if self.wave == "sine":     return np.sin(p)
-        if self.wave == "triangle": return 2*np.abs(2*((p/(2*np.pi))%1)-1)-1
-        if self.wave == "sawtooth": return 2*((p/(2*np.pi))%1)-1
-        if self.wave == "square":   return np.sign(np.sin(p))
-        return np.sin(p)
+        return osc(t, self.wave, f)
 
     def _render_stereo(self, t):
         bw = self.bw_freq

@@ -148,32 +148,38 @@
     return isFinite(n) ? n : dflt;
   }
 
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
   function normChannel(src) {
     src = src || {};
     return {
-      carrier: num(src.carrier, 440),
+      carrier: clamp(num(src.carrier, 440), 0, 2000),
       wave: WAVES.indexOf(src.wave) >= 0 ? src.wave : 'sine',
-      bw_freq: num(src.bw_freq, 40),
-      amp_val: num(src.amp_val, 100),
-      bi_val: num(src.bi_val, 0),
+      bw_freq: clamp(num(src.bw_freq, 40), 0, 100),
+      amp_val: clamp(num(src.amp_val, 100), 0, 100),
+      bi_val: clamp(num(src.bi_val, 0), 0, 100),
       fm_on: !!src.fm_on,
-      fm_offset_lo: num(src.fm_offset_lo, -30),
-      fm_offset_hi: num(src.fm_offset_hi, 40),
-      vol: num(src.vol, 100)
+      fm_offset_lo: clamp(num(src.fm_offset_lo, -30), -2000, 2000),
+      fm_offset_hi: clamp(num(src.fm_offset_hi, 40), -2000, 2000),
+      vol: clamp(num(src.vol, 100), 0, 100)
     };
   }
 
-  function normRow(r) {
+  function normRow(r, opts) {
     r = r || {};
+    var defDur = (opts && typeof opts === 'object' && opts.defaultDuration != null)
+      ? opts.defaultDuration : 0;
     return {
       included: r.included !== false,
-      duration: num(r.duration, 0),
+      duration: clamp(num(r.duration, defDur), 0, 36000),
       binaural_on: !!r.binaural_on,
-      bi_carrier: num(r.bi_carrier, 110),
+      bi_carrier: clamp(num(r.bi_carrier, 110), 0, 2000),
       bi_wave: WAVES.indexOf(r.bi_wave) >= 0 ? r.bi_wave : 'sine',
-      bi_bw: num(r.bi_bw, 40),
-      bi_left_amp: num(r.bi_left_amp, 0),
-      bi_right_amp: num(r.bi_right_amp, 0),
+      bi_bw: clamp(num(r.bi_bw, 40), 0, 100),
+      bi_left_amp: clamp(num(r.bi_left_amp, 0), 0, 100),
+      bi_right_amp: clamp(num(r.bi_right_amp, 0), 0, 100),
       left: normChannel(r.left),
       right: normChannel(r.right)
     };
@@ -326,11 +332,14 @@
 
   global.HFDSP = {
     WAVES: WAVES,
+    num: num,
+    clamp: clamp,
     osc: osc,
     channelSample: channelSample,
     sampleRow: sampleRow,
     Scheduler: Scheduler,
     Runner: Runner,
+    normChannel: normChannel,
     normRow: normRow,
     lcg: lcg
   };

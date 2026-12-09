@@ -8,6 +8,8 @@ import sounddevice as sd
 import wave
 import time as _time
 
+from hertz_forge.audio import osc as _osc
+
 
 # ┌──────────────────────────────────────────────────────────┐
 #  EDIT THESE to change what every new row starts with
@@ -48,21 +50,6 @@ ROW_DEFAULTS = {
 }
 
 # └──────────────────────────────────────────────────────────┘
-
-
-def _osc(t, wave, freq):
-    p = 2 * np.pi * freq * t
-    if wave == "sine":
-        return np.sin(p)
-    if wave == "triangle":
-        return 2 * np.abs(
-            2 * ((p / (2 * np.pi)) % 1) - 1
-        ) - 1
-    if wave == "sawtooth":
-        return 2 * ((p / (2 * np.pi)) % 1) - 1
-    if wave == "square":
-        return np.sign(np.sin(p))
-    return np.sin(p)
 
 
 class ChannelConfig:
