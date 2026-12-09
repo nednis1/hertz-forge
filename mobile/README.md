@@ -50,8 +50,9 @@ without browser chrome, keeps its own icon, and works offline after the first lo
   The chevron is also a real button and announces expanded/collapsed state.
 - Playlist headers **stick** to the top of the screen while you scroll its rows.
 - `loop`, `shuffle` and the **⋯** menu sit in the dock line above the transport;
-  the menu opens **upward** from the dock. New playlist and `.hfc` loading live
-  in it.
+  the menu opens **upward** from the dock. New playlist, **Starter presets**
+  (Delta sleep, Theta meditation, Schumann grounding, Alpha focus, Gamma
+  alertness in `.hfc` format), and `.hfc` loading live in it.
 - A playlist's or row's `⋯` opens a **bottom action sheet** (export, duplicate,
   move, save, load, delete). Delete asks for confirmation in the same sheet.
   Escape, the backdrop and **Cancel** close it.
@@ -146,6 +147,7 @@ mobile/
 │   ├── js/processor.js         AudioWorkletProcessor wrapper
 │   ├── js/audio.js             transport, offline render, WAV encoder
 │   ├── js/model.js             row/playlist model, .hfc format, localStorage
+│   ├── js/presets.js           built-in starter .hfc presets (Delta–Gamma)
 │   ├── js/ui-render.js         DOM markup, focus/scroll preservation, chrome sync
 │   ├── js/ui-sheets.js         bottom action sheets, focus trap, delete confirmation
 │   ├── js/ui-playback.js       playback queue, transport controls, wake lock

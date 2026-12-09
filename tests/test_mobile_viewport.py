@@ -186,6 +186,7 @@ def test_mobile_service_worker_precaches_shell_and_worklet(browser, mobile_serve
             "/css/app.css",
             "/js/dsp-core.js",
             "/js/model.js",
+            "/js/presets.js",
             "/js/audio.js",
             "/js/processor.js",
             "/js/ui-render.js",
@@ -261,5 +262,37 @@ def test_mobile_media_session_handlers_and_metadata(browser, mobile_server_url):
         assert "Playlist 1" in res["playingMeta"]["artist"]
         assert res["pausedState"] == "paused"
         assert res["stoppedState"] == "none"
+    finally:
+        context.close()
+
+
+def test_mobile_starter_presets_sheet_adds_row_and_playlist(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 320, "height": 568}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        # Open Starter presets from the dock overflow menu and add one preset row
+        before_rows = page.locator('section.pl[data-pi="0"] article.row').count()
+        page.locator("#btnMenu").click()
+        page.locator("#btnPresets").click()
+        assert page.locator("#sheetWrap").is_visible()
+        overflow = page.evaluate(
+            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
+        )
+        assert overflow["sw"] <= overflow["iw"], f"Preset sheet overflow at 320px: {overflow}"
+
+        page.locator('[data-sheet-preset="delta-sleep"]').click()
+        assert not page.locator("#sheetWrap").is_visible()
+        assert page.locator('section.pl[data-pi="0"] article.row').count() == before_rows + 1
+
+        # Add all presets as a new playlist
+        before_pls = page.locator("section.pl").count()
+        page.locator("#btnMenu").click()
+        page.locator("#btnPresets").click()
+        page.locator('[data-sheet-preset="all"]').click()
+        assert page.locator("section.pl").count() == before_pls + 1
+        assert page.locator(f'section.pl[data-pi="{before_pls}"] article.row').count() == 5
     finally:
         context.close()

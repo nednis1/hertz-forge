@@ -54,10 +54,10 @@
     "semantic_hash": "df8717feee9453057468d2718022f968"
   },
   "mobile/app/css/app.css": {
-    "mtime": 1794649541.1405811,
-    "seen": 1796821811.6299744,
-    "ast_hash": "955bfbc15f733fb0cdfc84be60c32cb0",
-    "semantic_hash": "955bfbc15f733fb0cdfc84be60c32cb0"
+    "mtime": 1796824863.5567276,
+    "seen": 1796824884.0909748,
+    "ast_hash": "86557f5dd0f270a3aedddf71e148262c",
+    "semantic_hash": ""
   },
   "mobile/app/js/audio.js": {
     "mtime": 1794638291.0800445,
@@ -84,15 +84,15 @@
     "semantic_hash": "4cabd4e3cd1526945e2a14b4b98e9b0b"
   },
   "mobile/app/js/ui.js": {
-    "mtime": 1796824689.217425,
-    "seen": 1796824757.718591,
-    "ast_hash": "80596cf80b0765574273bdd29cdf79b6",
+    "mtime": 1796824838.1652303,
+    "seen": 1796824884.0909874,
+    "ast_hash": "d88d17cf53aa8551e7c9dc86092c13ef",
     "semantic_hash": ""
   },
   "mobile/app/sw.js": {
-    "mtime": 1796824689.588014,
-    "seen": 1796824757.718592,
-    "ast_hash": "20fa998ec837d5df3c337e938a62e402",
+    "mtime": 1796824838.5319242,
+    "seen": 1796824884.0909884,
+    "ast_hash": "e0f0d13997c51a63303cb4fd03ad2c0c",
     "semantic_hash": ""
   },
   "mobile/app/tools/make_icons.py": {
@@ -216,21 +216,21 @@
     "semantic_hash": "93d854af007d0a5ac547daa01b55b3cb"
   },
   "mobile/ERGONOMICS_PLAN.md": {
-    "mtime": 1796824690.2554872,
-    "seen": 1796824757.7186208,
-    "ast_hash": "8a0c21c87fcad0f425aaabf314c4c5d1",
+    "mtime": 1796824864.2662663,
+    "seen": 1796824884.0910175,
+    "ast_hash": "83a7dae0cd61af5db706f1c38b76dd75",
     "semantic_hash": ""
   },
   "mobile/README.md": {
-    "mtime": 1796824689.903697,
-    "seen": 1796824757.7186217,
-    "ast_hash": "a9bd1f3a8dc3202e9841dcaa0a3c4363",
+    "mtime": 1796824863.904668,
+    "seen": 1796824884.0910182,
+    "ast_hash": "00b3bac997e04f56581b98a1b0e8c6f9",
     "semantic_hash": ""
   },
   "mobile/app/index.html": {
-    "mtime": 1796824055.0772583,
-    "seen": 1796824104.9983711,
-    "ast_hash": "2df8ec049e23b005540dd52da30123f2",
+    "mtime": 1796824837.3516018,
+    "seen": 1796824884.0910192,
+    "ast_hash": "3ab235adfad3290b09c9b6c29e199f6a",
     "semantic_hash": ""
   },
   "requirements.txt": {
@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "tests/test_hfc_parity.py": {
-    "mtime": 1796824421.6217134,
-    "seen": 1796824461.8628314,
-    "ast_hash": "e0084384052ab98913d02683f4f343e4",
+    "mtime": 1796824864.6204937,
+    "seen": 1796824884.0910108,
+    "ast_hash": "0bf916f7c57a8897af7ee9f70caa7b11",
     "semantic_hash": ""
   },
   "tests/test_mobile_assets.py": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "tests/test_mobile_viewport.py": {
-    "mtime": 1796824736.38087,
-    "seen": 1796824757.7186162,
-    "ast_hash": "f1ecbcd56224cea52404af025167f641",
+    "mtime": 1796824865.0234573,
+    "seen": 1796824884.0910132,
+    "ast_hash": "c9c4848606236a2741cec6c612a094e1",
     "semantic_hash": ""
   },
   "requirements-dev.txt": {
@@ -312,9 +312,15 @@
     "semantic_hash": ""
   },
   "mobile/app/js/ui-sheets.js": {
-    "mtime": 1796824034.4225874,
-    "seen": 1796824104.998338,
-    "ast_hash": "8e194c091b1841592054835c5c41c467",
+    "mtime": 1796824837.7653456,
+    "seen": 1796824884.0909863,
+    "ast_hash": "11025ce6c24034755f79f60c57f482a2",
+    "semantic_hash": ""
+  },
+  "mobile/app/js/presets.js": {
+    "mtime": 1796824837.0138674,
+    "seen": 1796824884.09098,
+    "ast_hash": "efa7888270e68cbc0100188bad6652ef",
     "semantic_hash": ""
   }
 }

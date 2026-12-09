@@ -3,13 +3,14 @@
    Cache-first for the app itself; network passthrough otherwise.
    Bump CACHE when shipping changes.
    ============================================================ */
-var CACHE = 'hertz-forge-v14';
+var CACHE = 'hertz-forge-v15';
 var ASSETS = [
   './',
   './index.html',
   './css/app.css',
   './js/dsp-core.js',
   './js/model.js',
+  './js/presets.js',
   './js/audio.js',
   './js/processor.js',
   './js/ui-render.js',

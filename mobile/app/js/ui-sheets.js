@@ -43,6 +43,7 @@
       sub = pl.rows.length + (pl.rows.length === 1 ? ' row' : ' rows') +
         ' · ' + U.fmtTime(M.playbackDuration(pl));
       actions =
+        sheetAction('pl-preset', 'Add starter preset', '', false, 'sparkles') +
         sheetAction('pl-wav', 'Export WAV', '', false, 'export') +
         sheetAction('pl-dup', 'Duplicate playlist', '', false, 'copy') +
         sheetAction('pl-load', 'Load .hfc into this playlist', '', false, 'import') +
@@ -63,6 +64,35 @@
 
     U.buzz(6);
     showSheet({ title: title, sub: sub, actions: actions, opener: opener });
+  }
+
+  function openPresetSheet(pi, opener) {
+    var list = (global.HFPresets && global.HFPresets.LIST) || [];
+    if (!list.length) return;
+    var pl = U.state.playlists[pi];
+    sheetState.kind = 'preset';
+    sheetState.pi = pl ? pi : U.state.playlists.length - 1;
+    sheetState.ri = -1;
+    sheetState.onConfirm = null;
+
+    var target = U.state.playlists[sheetState.pi];
+    var actions = list.map(function (p) {
+      return '<button class="btn sheet-btn sheet-preset" type="button" data-sheet-preset="' +
+        U.esc(p.id) + '">' + U.icon('sparkles') +
+        '<span class="sheet-preset-text"><b>' + U.esc(p.title) + '</b><small>' +
+        U.esc(p.subtitle) + '</small></span></button>';
+    }).join('') +
+      '<div class="sheet-sep" aria-hidden="true"></div>' +
+      '<button class="btn sheet-btn" type="button" data-sheet-preset="all">' +
+      U.icon('add') + '<span>Add all as new playlist</span></button>';
+
+    U.buzz(6);
+    showSheet({
+      title: 'Starter presets',
+      sub: target ? ('Adds to ' + target.name) : 'Choose a preset',
+      actions: actions,
+      opener: opener
+    });
   }
 
   function showSheet(cfg) {
@@ -137,6 +167,17 @@
       return;
     }
 
+    var presetBtn = e.target.closest('[data-sheet-preset]');
+    if (presetBtn) {
+      var pid = presetBtn.dataset.sheetPreset;
+      var targetPi = sheetState.pi;
+      U.buzz(8);
+      closeSheet({ restoreFocus: false });
+      if (pid === 'all') U.addPresetPlaylist();
+      else U.addPresetRow(targetPi, pid);
+      return;
+    }
+
     var actBtn = e.target.closest('[data-sheet-act]');
     if (!actBtn) return;
 
@@ -144,6 +185,10 @@
     var pi = sheetState.pi;
     var ri = sheetState.ri;
 
+    if (act === 'pl-preset') {
+      openPresetSheet(pi, null);
+      return;
+    }
     if (act === 'pl-del' || act === 'row-del') {
       confirmDelete(act === 'pl-del' ? 'pl' : 'row', pi, ri);
       return;
@@ -241,6 +286,7 @@
 
   U.isSheetOpen = isSheetOpen;
   U.openSheet = openSheet;
+  U.openPresetSheet = openPresetSheet;
   U.closeSheet = closeSheet;
   U.onSheetClick = onSheetClick;
   U.trapSheetFocus = trapSheetFocus;

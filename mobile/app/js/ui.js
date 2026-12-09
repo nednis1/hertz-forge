@@ -361,6 +361,30 @@
     setStatus('Deleted ' + pl.name);
   }
 
+  function addPresetRow(pi, presetId) {
+    var preset = global.HFPresets && global.HFPresets.find(presetId);
+    var pl = state.playlists[pi] || state.playlists[state.playlists.length - 1];
+    if (!preset || !pl) return;
+    pl.rows.push(M.dictToRow(preset.config));
+    M.renumber(pl);
+    saveNow();
+    U.renderAll();
+    U.pushUpdate(state.playlists.indexOf(pl));
+    setStatus('Added ' + preset.title + ' to ' + pl.name, 'ok');
+  }
+
+  function addPresetPlaylist() {
+    var list = (global.HFPresets && global.HFPresets.LIST) || [];
+    if (!list.length) return;
+    var pl = M.newPlaylist('Starter Presets');
+    pl.rows = list.map(function (p) { return M.dictToRow(p.config); });
+    M.renumber(pl);
+    state.playlists.push(pl);
+    saveNow();
+    U.renderAll();
+    setStatus('Added Starter Presets (' + pl.rows.length + ' rows)', 'ok');
+  }
+
   function addRow(pi, opener) {
     var pl = state.playlists[pi];
     pl.rows.push(M.newRow());
@@ -564,6 +588,12 @@
       setMenuOpen(false);
       addPlaylist();
     });
+    if (els.presetsBtn) {
+      els.presetsBtn.addEventListener('click', function () {
+        setMenuOpen(false);
+        U.openPresetSheet(state.playlists.length - 1, els.menuBtn);
+      });
+    }
     els.importBtn.addEventListener('click', function () {
       setMenuOpen(false);
       U.beginImport(state.playlists.length - 1);
@@ -649,6 +679,7 @@
     els.menuBtn = $('btnMenu');
     els.menu = $('topMenu');
     els.add = $('btnAdd');
+    els.presetsBtn = $('btnPresets');
     els.importBtn = $('btnImport');
     els.file = $('fileInput');
     els.sheetWrap = $('sheetWrap');
@@ -692,6 +723,8 @@
   U.effectiveCarrier = effectiveCarrier;
   U.duplicatePlaylist = duplicatePlaylist;
   U.dropPlaylist = dropPlaylist;
+  U.addPresetRow = addPresetRow;
+  U.addPresetPlaylist = addPresetPlaylist;
   U.addRow = addRow;
   U.dropRow = dropRow;
   U.duplicateRow = duplicateRow;

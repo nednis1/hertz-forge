@@ -385,6 +385,10 @@ body.sheet-open { overflow: hidden; }
   padding: 0 14px; font-size: 15px; font-weight: 600; border-radius: 10px;
 }
 .sheet-btn:disabled { opacity: 0.35; }
+.sheet-preset { padding: 8px 14px; text-align: left; }
+.sheet-preset-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sheet-preset-text b { font-size: 14px; font-weight: 600; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-preset-text small { font-size: 11px; font-weight: 400; color: var(--label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sheet-sep { height: 1px; margin: 4px 0; background: var(--divider); }
 .sheet-btn.danger {
   color: #ff9d9d; border-color: #3a2233;

@@ -494,6 +494,10 @@ minimum target sizes at the listed viewports.
   `nexttrack`) and keeps `MediaMetadata` (active row title, playlist + summary,
   app icons) and `playbackState` synced across play/pause/stop and track
   transitions.
+- **Starter presets (follow-up).** `presets.js` ships 5 built-in `.hfc` v1
+  presets (Delta, Theta, Schumann, Alpha, Gamma) reachable via the bottom sheet
+  from both the dock `⋯` menu and each playlist's `⋯` sheet (single row or all
+  5 as a new playlist).
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had

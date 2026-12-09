@@ -142,3 +142,34 @@ def test_js_parse_config_rejects_invalid_json():
         {},
     )
     assert res["threw"] is True
+
+
+def test_starter_presets_match_python_and_js_hfc_schema():
+    presets_path = str(MOBILE_APP / "js" / "presets.js").replace("\\", "/")
+    script = f"""
+const fs = require('fs');
+const vm = require('vm');
+const ctx = {{ Math, Number, String, Array, Object, Boolean, JSON, RegExp, Error, isFinite, isNaN }};
+ctx.globalThis = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync({DSP_CORE_PATH!r}, 'utf8'), ctx);
+vm.runInContext(fs.readFileSync({MODEL_PATH!r}, 'utf8'), ctx);
+vm.runInContext(fs.readFileSync({presets_path!r}, 'utf8'), ctx);
+const out = ctx.HFPresets.LIST.map((p) => {{
+  const parsed = ctx.HFModel.parseConfig(JSON.stringify(p.config));
+  return {{
+    id: p.id,
+    title: p.title,
+    config: p.config,
+    roundtrip: ctx.HFModel.rowToDict(parsed),
+  }};
+}});
+process.stdout.write(JSON.stringify(out));
+"""
+    presets = run_node_json(script)
+    assert len(presets) >= 5
+    for p in presets:
+        py_row = dict_to_row(p["config"])
+        py_dict = row_to_dict(py_row)
+        assert p["config"] == py_dict, f"Starter preset {p['id']} drifts from Python row_to_dict"
+        assert p["roundtrip"] == py_dict, f"Starter preset {p['id']} drifts after JS parseConfig"
