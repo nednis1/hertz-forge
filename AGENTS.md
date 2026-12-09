@@ -90,7 +90,6 @@ here, and the next session sees it immediately.
   already covered by the rules above.
 - At the end of every session, list the remaining entries in the reply, with the count.
 
-- [ ] 2026-12-09 tests: No automated test suite exists for Python/JS DSP parity, `.hfc` serialization, or mobile viewport/`sw.js` checks - add Python/JS parity tests and a Playwright viewport/precache smoke test.
 - [ ] 2026-12-09 mobile: `mobile/app/js/ui.js` is 1,694 lines (90 symbols, graph cohesion 0.07) combining rendering, bottom sheets, dock/queue, and I/O - split into focused vanilla JS modules while staying dependency-free.
 - [ ] 2026-12-09 dsp/model: `normChannel()`/`normRow()` are duplicated in `mobile/app/js/dsp-core.js` and `mobile/app/js/model.js`, and `_osc()` is duplicated in `hertz_forge/audio.py` and `playlist_forge/engine.py` - consolidate or lock parity with tests.
 - [ ] 2026-12-09 mobile: PWA has no Media Session lock-screen/headphone controls, no starter `.hfc` presets, and touch drag-to-reorder remains deferred (`mobile/ERGONOMICS_PLAN.md` §5.5) - implement and verify across 320–412px.
