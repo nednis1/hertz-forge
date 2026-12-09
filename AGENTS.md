@@ -90,5 +90,4 @@ here, and the next session sees it immediately.
   already covered by the rules above.
 - At the end of every session, list the remaining entries in the reply, with the count.
 
-- [ ] 2026-12-09 mobile: PWA has no Media Session lock-screen/headphone controls, no starter `.hfc` presets, and touch drag-to-reorder remains deferred (`mobile/ERGONOMICS_PLAN.md` §5.5) - implement and verify across 320–412px.
 - [ ] 2026-12-09 repo: Git remote, `install.ps1`, and `README.MD` still reference `IdanTheMan/hertz-forge` instead of `nednis1/hertz-forge`, `README.MD` uses uppercase, leftover `compare.pyc`/`compare2.pyc` exist in root, and mobile check/`dist` staging is manual - update URLs/remote, clean root files, and add a check/stage script.

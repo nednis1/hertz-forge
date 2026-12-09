@@ -193,6 +193,7 @@ def test_mobile_service_worker_precaches_shell_and_worklet(browser, mobile_serve
             "/js/ui-sheets.js",
             "/js/ui-playback.js",
             "/js/ui-io.js",
+            "/js/ui-drag.js",
             "/js/ui.js",
             "/manifest.webmanifest",
         ):
@@ -294,5 +295,58 @@ def test_mobile_starter_presets_sheet_adds_row_and_playlist(browser, mobile_serv
         page.locator('[data-sheet-preset="all"]').click()
         assert page.locator("section.pl").count() == before_pls + 1
         assert page.locator(f'section.pl[data-pi="{before_pls}"] article.row').count() == 5
+    finally:
+        context.close()
+
+
+def test_mobile_touch_drag_reorder_rows(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 360, "height": 800}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        # Seed two distinct rows via starter presets (Delta 136 Hz, then Gamma 440 Hz)
+        page.locator("#btnMenu").click()
+        page.locator("#btnPresets").click()
+        page.locator('[data-sheet-preset="delta-sleep"]').click()
+
+        # Verify rows 0 and 1 have distinct summaries before dragging
+        sum_before = [
+            page.locator('section.pl[data-pi="0"] article.row[data-ri="0"] .row-sum').inner_text(),
+            page.locator('section.pl[data-pi="0"] article.row[data-ri="1"] .row-sum').inner_text(),
+        ]
+        assert sum_before[0] != sum_before[1]
+
+        r0 = page.locator('section.pl[data-pi="0"] article.row[data-ri="0"] .row-text').bounding_box()
+        r1 = page.locator('section.pl[data-pi="0"] article.row[data-ri="1"] .row-text').bounding_box()
+        assert r0 and r1
+
+        # Long-press row 0 (>350ms), drag below row 1 midpoint, and release
+        page.mouse.move(r0["x"] + r0["width"] / 2, r0["y"] + r0["height"] / 2)
+        page.mouse.down()
+        page.wait_for_timeout(420)
+        assert page.locator('section.pl[data-pi="0"] article.row[data-ri="0"]').evaluate(
+            "el => el.classList.contains('dragging')"
+        )
+        page.mouse.move(r1["x"] + r1["width"] / 2, r1["y"] + r1["height"] * 0.8, steps=6)
+        page.mouse.up()
+
+        sum_after = [
+            page.locator('section.pl[data-pi="0"] article.row[data-ri="0"] .row-sum').inner_text(),
+            page.locator('section.pl[data-pi="0"] article.row[data-ri="1"] .row-sum').inner_text(),
+        ]
+        assert sum_after == [sum_before[1], sum_before[0]]
+
+        # Releasing drag must not accidentally expand the dropped row
+        assert (
+            page.locator('section.pl[data-pi="0"] article.row[data-ri="1"] [data-act="row-toggle"]').get_attribute(
+                "aria-expanded"
+            )
+            == "false"
+        )
+        assert not errors, f"Runtime errors during drag reorder: {errors}"
     finally:
         context.close()

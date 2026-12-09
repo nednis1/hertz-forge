@@ -1,17 +1,17 @@
 # Graph Report - hertz-forge  (2026-12-09)
 
 ## Corpus Check
-- 47 files · ~43,056 words
+- 49 files · ~45,118 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 3 file(s) not represented in the graph (top: (none) 1, .xml 1, .webmanifest 1)
+- Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .xml 1, .webmanifest 1)
 
 ## Summary
-- 609 nodes · 1185 edges · 33 communities (22 shown, 11 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 103 edges (avg confidence: 0.87)
+- 632 nodes · 1230 edges · 36 communities (22 shown, 14 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 110 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6d83f9d1`
+- Built from commit: `f4adfc97`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,14 +23,15 @@
 - Desktop Playlist Model & UI
 - Desktop Playlist Engine & Transport
 - Desktop Row Parameter Controls
-- HFC Config Serialization
+- test_dsp_parity.py
 - Desktop Drag-Drop & File Loading
 - Mobile State & HFC Model
 - Mobile Shared DSP Core
 - Mobile WebAudio Player & WAV
 - Mobile Ergonomics & PWA Shell
 - Project Docs & Audio Features
-- PWA Icon Generator Tool
+- ui-drag.js
+- make_icons.py
 - Maskable 512px App Icon
 - Standard 512px App Icon
 - Mobile AudioWorklet Processor
@@ -43,6 +44,7 @@
 - ui-playback.js
 - ui-sheets.js
 - ui-io.js
+- HelperMixin
 
 ## God Nodes (most connected - your core abstractions)
 1. `App` - 48 edges
@@ -65,8 +67,8 @@
   playlist_forge/gui/row_ui.py → hertz_forge/widgets.py
 - `test_oscillator_parity_across_python_and_js()` --calls--> `Engine`  [EXTRACTED]
   tests/test_dsp_parity.py → hertz_forge/audio.py
-- `test_row_render_stereo_parity()` --calls--> `PlaylistEngine`  [EXTRACTED]
-  tests/test_dsp_parity.py → playlist_forge/engine.py
+- `BuildMixin` --uses--> `SpinEntry`  [INFERRED]
+  playlist_forge/gui/build.py → hertz_forge/widgets.py
 
 ## Import Cycles
 - None detected.
@@ -79,19 +81,15 @@
 - **Hertz Forge 192px PWA Icon Design System** — mobile_app_icons_icon_192_app_icon, mobile_app_icons_icon_192_dual_sine_wave_motif, mobile_app_icons_icon_192_dark_rounded_square_palette, mobile_app_icons_icon_192_pwa_launcher_purpose [INFERRED 0.95]
 - **Mobile Bottom-Dock Architecture** — mobile_app_index_bottom_dock, mobile_app_index_svg_sprite, mobile_app_index_action_sheet, mobile_ergonomics_plan_phase_1_layout_dock, mobile_ergonomics_plan_phase_2_interaction_model, mobile_ergonomics_plan_phase_3_device_polish [INFERRED 0.95]
 
-## Communities (33 total, 11 thin omitted)
+## Communities (36 total, 14 thin omitted)
 
 ### Community 0 - "ui.js"
-Cohesion: 0.14
-Nodes (32): addPlaylist(), addRow(), bind(), buzz(), carryBinToNormal(), carryNormalToBin(), clampNum(), dropPlaylist() (+24 more)
-
-### Community 1 - "Desktop Single-Generator DSP Engine"
-Cohesion: 0.06
-Nodes (3): Engine, App, go()
+Cohesion: 0.13
+Nodes (35): addPlaylist(), addPresetPlaylist(), addPresetRow(), addRow(), bind(), buzz(), carryBinToNormal(), carryNormalToBin() (+27 more)
 
 ### Community 2 - "SpinEntry"
 Cohesion: 0.09
-Nodes (6): SpinEntry, App, BuildMixin, _fmt_dur(), HelperMixin, StyleMixin
+Nodes (10): _bootstrap(), SpinEntry, App, BuildMixin, _fmt_dur(), StyleMixin, _bootstrap(), _bootstrap() (+2 more)
 
 ### Community 3 - "Android WebView Shell Activity"
 Cohesion: 0.07
@@ -102,16 +100,16 @@ Cohesion: 0.17
 Nodes (4): _play_rows_hint(), PlaylistMixin, on_play_rows(), _toggle_pl_include()
 
 ### Community 5 - "Desktop Playlist Engine & Transport"
-Cohesion: 0.14
+Cohesion: 0.12
 Nodes (4): browser(), mobile_server_url(), _QuietHandler, test_mobile_viewport_layout_targets_and_interactions()
 
 ### Community 6 - "Desktop Row Parameter Controls"
 Cohesion: 0.14
 Nodes (20): RowMixin, on_bi(), on_fm(), on_hi(), on_lo(), on_bw(), on_carrier(), on_l_amp() (+12 more)
 
-### Community 7 - "HFC Config Serialization"
+### Community 7 - "test_dsp_parity.py"
 Cohesion: 0.06
-Nodes (31): get_output_devices(), osc(), test_device_stereo(), _ch_to_dict(), _dict_to_ch(), dict_to_row(), generate_row_name(), load_row() (+23 more)
+Nodes (32): get_output_devices(), osc(), test_device_stereo(), go(), _ch_to_dict(), _dict_to_ch(), dict_to_row(), generate_row_name() (+24 more)
 
 ### Community 9 - "Mobile State & HFC Model"
 Cohesion: 0.18
@@ -133,9 +131,13 @@ Nodes (13): Bottom Action Sheet Dialog, Bottom Transport Dock, Playlists Contain
 Cohesion: 0.14
 Nodes (15): Repository Layout, GNU General Public License v3, Desktop DSP and .hfc Parity, Mobile Known Limits, Amplitude Modulation, Bilateral Panning, Binaural Beats, Brainwave Frequency (+7 more)
 
-### Community 15 - "PWA Icon Generator Tool"
-Cohesion: 0.14
-Nodes (8): _bootstrap(), blend(), main(), render(), write_png(), _bootstrap(), _bootstrap(), _bootstrap()
+### Community 14 - "ui-drag.js"
+Cohesion: 0.33
+Nodes (10): beginDrag(), bindRowDrag(), cleanupDrag(), clearDropMarks(), onPointerCancel(), onPointerDown(), onPointerMove(), onPointerUp() (+2 more)
+
+### Community 15 - "make_icons.py"
+Cohesion: 0.29
+Nodes (4): blend(), main(), render(), write_png()
 
 ### Community 16 - "Maskable 512px App Icon"
 Cohesion: 0.38
@@ -162,8 +164,8 @@ Cohesion: 0.25
 Nodes (20): bindMediaSession(), buildQueue(), canStep(), engineOpts(), engineRows(), navOrder(), onDockPrimary(), onFinished() (+12 more)
 
 ### Community 32 - "ui-sheets.js"
-Cohesion: 0.36
-Nodes (7): closeSheet(), confirmDelete(), onSheetClick(), openSheet(), performAction(), sheetAction(), showSheet()
+Cohesion: 0.35
+Nodes (8): closeSheet(), confirmDelete(), onSheetClick(), openPresetSheet(), openSheet(), performAction(), sheetAction(), showSheet()
 
 ### Community 33 - "ui-io.js"
 Cohesion: 0.43
@@ -171,23 +173,23 @@ Nodes (4): deliverFile(), download(), exportPlaylist(), saveRowConfig()
 
 ## Knowledge Gaps
 - **21 isolated node(s):** `JAVA_HOME`, `PWA HTML Shell & Viewport Meta`, `PWA Hosting Deployment`, `Amplitude Modulation`, `Bilateral Panning` (+16 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 155 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 161 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `SpinEntry` connect `SpinEntry` to `Desktop Single-Generator DSP Engine`, `Desktop Playlist Model & UI`, `Desktop Row Parameter Controls`, `HFC Config Serialization`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+- **Why does `SpinEntry` connect `SpinEntry` to `Desktop Single-Generator DSP Engine`, `Desktop Playlist Model & UI`, `Desktop Row Parameter Controls`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `App` (e.g. with `Engine` and `SpinEntry`) actually correct?**
   _`App` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `JAVA_HOME`, `PWA HTML Shell & Viewport Meta`, `PWA Hosting Deployment` to the rest of the system?**
   _21 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ui.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.1411764705882353 - nodes in this community are weakly interconnected._
-- **Why does `App` connect `Desktop Single-Generator DSP Engine` to `SpinEntry`, `PWA Icon Generator Tool`, `HFC Config Serialization`?**
-  _High betweenness centrality (0.067) - this node is a cross-community bridge._
+  _Cohesion score 0.13086770981507823 - nodes in this community are weakly interconnected._
+- **Why does `App` connect `Desktop Single-Generator DSP Engine` to `SpinEntry`, `test_dsp_parity.py`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `SpinEntry` (e.g. with `App` and `BuildMixin`) actually correct?**
   _`SpinEntry` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Desktop Single-Generator DSP Engine` be split into smaller, more focused modules?**
-  _Cohesion score 0.057859703020993344 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.060109289617486336 - nodes in this community are weakly interconnected._

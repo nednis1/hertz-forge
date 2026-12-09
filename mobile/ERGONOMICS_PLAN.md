@@ -448,8 +448,9 @@ minimum target sizes at the listed viewports.
   still toggles as well.
 - **Haptics.** `navigator.vibrate()` gives light feedback on transport taps,
   disclosures and sheet actions where the platform supports it.
-- **Reorder (5.5)** is intentionally not implemented; the ↑/↓ sheet actions
-  remain the touch fallback.
+- **Reorder (5.5)** was initially deferred in Phase 2 and later implemented as
+  long-press (`350ms`) pointer-event drag-to-reorder on `.row-head` (`ui-drag.js`)
+  with edge auto-scroll, keeping ↑/↓ sheet actions as the button fallback.
 - **Verified:** pause freezes elapsed time and resume continues (0:01 → 0:03
   after a 1.4s pause); structural edits while paused keep the paused chrome;
   follow-scroll reaches the next playlist and stays put after a manual scroll;
@@ -498,6 +499,11 @@ minimum target sizes at the listed viewports.
   presets (Delta, Theta, Schumann, Alpha, Gamma) reachable via the bottom sheet
   from both the dock `⋯` menu and each playlist's `⋯` sheet (single row or all
   5 as a new playlist).
+- **Touch drag-to-reorder (5.5 follow-up).** `ui-drag.js` implements a `350ms`
+  long-press grab on `.row-head` (cancels if scrolled >8px before the hold
+  completes so normal vertical scrolling is unaffected), lifted-row styling,
+  drop-slot highlight, viewport-edge auto-scroll, and `moveRowTo()` keeping
+  active playback index in sync without adding horizontal crowding at 320px.
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had

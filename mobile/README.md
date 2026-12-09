@@ -56,6 +56,9 @@ without browser chrome, keeps its own icon, and works offline after the first lo
 - A playlist's or row's `⋯` opens a **bottom action sheet** (export, duplicate,
   move, save, load, delete). Delete asks for confirmation in the same sheet.
   Escape, the backdrop and **Cancel** close it.
+- **Reorder rows by touch:** long-press any row header (`350ms`) to lift and
+  drag it to a new position (with auto-scroll near the top/dock edges), or use
+  **Move up / Move down** in the row's `⋯` sheet.
 - Adding or duplicating a row keeps the page where it was, keeps the caret in a
   field you are editing, and keeps the add button under your thumb.
 - Every button, checkbox and input is sized for a thumb (44px minimum), and
@@ -99,8 +102,9 @@ bottom dock, and export is rendered in one pass with loop disabled.
 - WAV export is capped at **15 minutes** and renders at 44.1 kHz (mobile memory).
   Export louder/quieter material by adjusting the master volume first — it is
   baked into the file, exactly like the desktop app.
-- The `tkinterdnd2` file-drop reordering is replaced with ↑/↓ buttons; the row
-  grip dragging of the desktop app has no touch equivalent yet.
+- Desktop `tkinterdnd2` file-drop importing is replaced with the **Load `.hfc`**
+  file picker; rows reorder by long-press dragging a row header or via the ↑/↓
+  buttons in the row sheet.
 - iOS Safari supports the app but may suspend audio when the screen locks.
 
 ## Wrapping as an Android APK
@@ -152,6 +156,7 @@ mobile/
 │   ├── js/ui-sheets.js         bottom action sheets, focus trap, delete confirmation
 │   ├── js/ui-playback.js       playback queue, transport controls, wake lock
 │   ├── js/ui-io.js             .hfc import/export and WAV export delivery
+│   ├── js/ui-drag.js           long-press touch drag-to-reorder rows
 │   ├── js/ui.js                shared UI state, edits, structural actions, events, init
 │   ├── manifest.webmanifest    install metadata
 │   ├── sw.js                   offline shell cache

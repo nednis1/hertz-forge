@@ -419,12 +419,25 @@
   }
 
   function moveRow(pi, ri, delta) {
+    moveRowTo(pi, ri, ri + delta);
+  }
+
+  function moveRowTo(pi, fromRi, toRi) {
     var pl = state.playlists[pi];
-    var next = ri + delta;
-    if (next < 0 || next >= pl.rows.length) return;
-    var tmp = pl.rows[ri];
-    pl.rows[ri] = pl.rows[next];
-    pl.rows[next] = tmp;
+    if (!pl) return;
+    if (fromRi < 0 || fromRi >= pl.rows.length) return;
+    if (toRi < 0 || toRi >= pl.rows.length || toRi === fromRi) return;
+    var item = pl.rows.splice(fromRi, 1)[0];
+    pl.rows.splice(toRi, 0, item);
+    if (state.active.pi === pi && state.active.ri >= 0) {
+      if (state.active.ri === fromRi) {
+        state.active.ri = toRi;
+      } else if (fromRi < state.active.ri && state.active.ri <= toRi) {
+        state.active.ri -= 1;
+      } else if (toRi <= state.active.ri && state.active.ri < fromRi) {
+        state.active.ri += 1;
+      }
+    }
     M.renumber(pl);
     saveNow();
     U.renderAll();
@@ -490,6 +503,7 @@
   }
 
   function onClick(e) {
+    if (U.shouldSuppressClick && U.shouldSuppressClick()) return;
     var btn = e.target.closest('[data-act]');
     if (!btn) {
       onHeaderTap(e);
@@ -641,6 +655,7 @@
     player.onStatus = U.onStatus;
     player.onFinished = U.onFinished;
     U.bindMediaSession();
+    if (U.bindRowDrag) U.bindRowDrag();
 
     window.addEventListener('scroll', U.noteScroll, { passive: true });
 
@@ -729,6 +744,7 @@
   U.dropRow = dropRow;
   U.duplicateRow = duplicateRow;
   U.moveRow = moveRow;
+  U.moveRowTo = moveRowTo;
   U.setMode = setMode;
 
   if (document.readyState === 'loading') {
