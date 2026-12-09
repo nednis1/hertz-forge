@@ -133,6 +133,27 @@ def test_mobile_viewport_layout_targets_and_interactions(browser, mobile_server_
         assert menu_overflow["sw"] <= menu_overflow["iw"], (
             f"Horizontal overflow with dock menu open at {width}px: {menu_overflow}"
         )
+        page.keyboard.press("Escape")
+
+        # 6. Edit a numeric parameter and verify slider/model twin stays in sync
+        carrier_num = page.locator(
+            'article.row[data-pi="0"][data-ri="0"] input[data-scope="ch"][data-field="carrier"][data-side="left"][data-num]'
+        )
+        carrier_num.fill("432")
+        carrier_range = page.locator(
+            'article.row[data-pi="0"][data-ri="0"] input[type="range"][data-scope="ch"][data-field="carrier"][data-side="left"]'
+        )
+        assert carrier_range.input_value() == "432"
+
+        # 7. Add a row and open the playlist action sheet
+        before_rows = page.locator('section.pl[data-pi="0"] article.row').count()
+        page.locator('[data-act="row-add"]').first.click()
+        assert page.locator('section.pl[data-pi="0"] article.row').count() == before_rows + 1
+
+        page.locator('[data-act="pl-more"]').first.click()
+        assert page.locator("#sheetWrap").is_visible()
+        page.locator("#sheetCancel").click()
+        assert not page.locator("#sheetWrap").is_visible()
 
         assert not errors, f"Runtime errors at {width}x{height}: {errors}"
     finally:
@@ -167,6 +188,10 @@ def test_mobile_service_worker_precaches_shell_and_worklet(browser, mobile_serve
             "/js/model.js",
             "/js/audio.js",
             "/js/processor.js",
+            "/js/ui-render.js",
+            "/js/ui-sheets.js",
+            "/js/ui-playback.js",
+            "/js/ui-io.js",
             "/js/ui.js",
             "/manifest.webmanifest",
         ):

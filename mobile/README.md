@@ -143,7 +143,11 @@ mobile/
 │   ├── js/processor.js         AudioWorkletProcessor wrapper
 │   ├── js/audio.js             transport, offline render, WAV encoder
 │   ├── js/model.js             row/playlist model, .hfc format, localStorage
-│   ├── js/ui.js                rendering, editing, playback queue, import/export
+│   ├── js/ui-render.js         DOM markup, focus/scroll preservation, chrome sync
+│   ├── js/ui-sheets.js         bottom action sheets, focus trap, delete confirmation
+│   ├── js/ui-playback.js       playback queue, transport controls, wake lock
+│   ├── js/ui-io.js             .hfc import/export and WAV export delivery
+│   ├── js/ui.js                shared UI state, edits, structural actions, events, init
 │   ├── manifest.webmanifest    install metadata
 │   ├── sw.js                   offline shell cache
 │   ├── icons/                  app icons
