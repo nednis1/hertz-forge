@@ -63,3 +63,18 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 - A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Open problems and unfinished tasks
+
+This is the hand-off ledger between sessions: anything a session leaves open is written
+here, and the next session sees it immediately.
+
+- Add an entry when you leave a problem open, a question unanswered or a task unfinished:
+  `- [ ] YYYY-MM-DD <area>: <what is wrong or missing> - <what remains>`.
+- Delete an entry when it is answered or finished, and name the resolution in the commit
+  message. Never delete an entry you did not resolve; there is no resolved archive.
+- Record only observed, real items. No wishlists, no speculative refactors, and nothing
+  already covered by the rules above.
+- At the end of every session, list the remaining entries in the reply, with the count.
+
+None.
