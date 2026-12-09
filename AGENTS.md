@@ -1,5 +1,18 @@
 # Agent instructions
 
+## Propose before modifying
+
+Before any file change, present the plan and your recommendations to the user and wait
+for explicit approval. Do not edit, commit, push, migrate, rewrite history, or delete
+anything until the user says go.
+
+- State what you propose to change and why, and name the affected files.
+- Offer alternatives when the choice is not obvious, with a recommendation.
+- Ask for a clear go-ahead; silence, an unanswered question, or a cancelled prompt is
+  not approval.
+- Read-only inspection (reading files, git status, git log) is always allowed.
+- Once approved, execute only what was agreed; if the scope changes, stop and ask again.
+
 ## Commit and push after every change
 
 Every modification in this repository must end with a **commit and a push** —
