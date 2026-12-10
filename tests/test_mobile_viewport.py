@@ -537,3 +537,63 @@ def test_mobile_playlist_reorder_keeps_playback_in_sync(browser, mobile_server_u
         assert not errors, f"Runtime errors during playlist reorder: {errors}"
     finally:
         context.close()
+
+
+def test_mobile_move_row_across_playlists(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 320, "height": 568}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        # With only 1 playlist, Move to playlist… must be disabled
+        page.locator('section.pl[data-pi="0"] [data-act="row-more"]').first.click()
+        assert page.locator('[data-sheet-act="row-move-pl"]').is_disabled()
+        page.locator("#sheetCancel").click()
+
+        # Add a distinct preset row to Playlist 1, then create Playlist 2
+        page.locator("#btnMenu").click()
+        page.locator("#btnPresets").click()
+        page.locator('[data-sheet-preset="delta-sleep"]').click()
+        page.locator("#btnMenu").click()
+        page.locator("#btnAdd").click()
+
+        # Simulate active playback on Playlist 1 Row 2 (index 1, Delta 136 Hz)
+        page.evaluate(
+            """() => {
+              window.HFUI.state.play = { pi: 0, mode: 'single' };
+              window.HFUI.state.active = { pi: 0, ri: 1 };
+            }"""
+        )
+
+        # Move Row 1 (index 0) from Playlist 1 into Playlist 2
+        page.locator('section.pl[data-pi="0"] article.row[data-ri="0"] [data-act="row-more"]').click()
+        assert page.locator('[data-sheet-act="row-move-pl"]').is_enabled()
+        page.locator('[data-sheet-act="row-move-pl"]').click()
+        assert page.locator('[data-sheet-move-pl="1"]').is_visible()
+        page.locator('[data-sheet-move-pl="1"]').click()
+
+        state = page.evaluate(
+            """() => ({
+              p0Rows: window.HFUI.state.playlists[0].rows.map((r) => ({ name: r.name, bi: r.binaural_on })),
+              p1Rows: window.HFUI.state.playlists[1].rows.map((r) => ({ name: r.name, bi: r.binaural_on })),
+              active: window.HFUI.state.active,
+              status: document.getElementById('dockInfo').textContent,
+            })"""
+        )
+        # Playlist 1 now has 1 row (Delta binaural, renumbered to Row 1) and active.ri shifted 1 -> 0
+        assert state["p0Rows"] == [{"name": "Row 1", "bi": True}]
+        assert state["active"] == {"pi": 0, "ri": 0}
+        # Playlist 2 now has 2 rows (original Row 1 + moved normal Row 2)
+        assert [r["name"] for r in state["p1Rows"]] == ["Row 1", "Row 2"]
+        assert "Moved row to Playlist 2" in state["status"]
+
+        overflow = page.evaluate(
+            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
+        )
+        assert overflow["sw"] <= overflow["iw"]
+        assert not errors, f"Runtime errors during cross-playlist row move: {errors}"
+    finally:
+        context.close()

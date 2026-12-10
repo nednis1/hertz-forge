@@ -61,6 +61,7 @@
         sheetAction('row-dup', 'Duplicate row', '', false, 'copy') +
         sheetAction('row-up', 'Move up', '', ri === 0, 'up') +
         sheetAction('row-down', 'Move down', '', ri === pl.rows.length - 1, 'down') +
+        sheetAction('row-move-pl', 'Move to playlist…', '', U.state.playlists.length < 2, 'next') +
         sheetAction('row-save', 'Save .hfc', '', false, 'export') +
         '<div class="sheet-sep" aria-hidden="true"></div>' +
         sheetAction('row-del', 'Delete row', 'danger', false, 'trash');
@@ -96,6 +97,34 @@
       sub: target ? ('Adds to ' + target.name) : 'Choose a preset',
       actions: actions,
       opener: opener
+    });
+  }
+
+  function openMoveRowSheet(pi, ri) {
+    var src = U.state.playlists[pi];
+    if (!src || !src.rows[ri] || U.state.playlists.length < 2) return;
+    sheetState.kind = 'move-row';
+    sheetState.pi = pi;
+    sheetState.ri = ri;
+    sheetState.onConfirm = null;
+
+    var row = src.rows[ri];
+    var actions = '';
+    for (var i = 0; i < U.state.playlists.length; i++) {
+      if (i === pi) continue;
+      var pl = U.state.playlists[i];
+      var sub = pl.rows.length + (pl.rows.length === 1 ? ' row' : ' rows') +
+        ' · ' + U.fmtTime(M.playbackDuration(pl));
+      actions += '<button class="btn sheet-btn sheet-preset" type="button" data-sheet-move-pl="' + i + '">' +
+        U.icon('next') + '<span class="sheet-preset-text"><b>' + U.esc(pl.name || ('Playlist ' + (i + 1))) +
+        '</b><small>' + U.esc(sub) + '</small></span></button>';
+    }
+
+    U.buzz(6);
+    showSheet({
+      title: 'Move ' + (row.name || ('Row ' + (ri + 1))) + ' to…',
+      sub: 'From ' + (src.name || ('Playlist ' + (pi + 1))),
+      actions: actions
     });
   }
 
@@ -171,6 +200,17 @@
       return;
     }
 
+    var movePlBtn = e.target.closest('[data-sheet-move-pl]');
+    if (movePlBtn) {
+      var dstPi = Number(movePlBtn.dataset.sheetMovePl);
+      var fromPi = sheetState.pi;
+      var fromRi = sheetState.ri;
+      U.buzz(8);
+      closeSheet({ restoreFocus: false });
+      U.moveRowToPlaylist(fromPi, fromRi, dstPi);
+      return;
+    }
+
     var presetBtn = e.target.closest('[data-sheet-preset]');
     if (presetBtn) {
       var pid = presetBtn.dataset.sheetPreset;
@@ -191,6 +231,10 @@
 
     if (act === 'pl-preset') {
       openPresetSheet(pi, null);
+      return;
+    }
+    if (act === 'row-move-pl') {
+      openMoveRowSheet(pi, ri);
       return;
     }
     if (act === 'pl-del' || act === 'row-del') {

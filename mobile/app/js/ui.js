@@ -498,6 +498,29 @@
     U.pushUpdate(pi);
   }
 
+  function moveRowToPlaylist(fromPi, fromRi, toPi) {
+    var src = state.playlists[fromPi];
+    var dst = state.playlists[toPi];
+    if (!src || !dst || fromPi === toPi) return;
+    if (fromRi < 0 || fromRi >= src.rows.length) return;
+
+    var item = src.rows.splice(fromRi, 1)[0];
+    dst.rows.push(item);
+
+    if (state.active.pi === fromPi && state.active.ri >= 0) {
+      if (state.active.ri === fromRi) state.active = { pi: -1, ri: -1 };
+      else if (state.active.ri > fromRi) state.active.ri -= 1;
+    }
+
+    M.renumber(src);
+    M.renumber(dst);
+    saveNow();
+    U.renderAll();
+    U.pushUpdate(fromPi);
+    U.pushUpdate(toPi);
+    setStatus('Moved row to ' + dst.name, 'ok');
+  }
+
   function setMode(pi, ri, mode) {
     var row = state.playlists[pi].rows[ri];
     if (mode === 'bin') {
@@ -810,6 +833,7 @@
   U.duplicateRow = duplicateRow;
   U.moveRow = moveRow;
   U.moveRowTo = moveRowTo;
+  U.moveRowToPlaylist = moveRowToPlaylist;
   U.setMode = setMode;
 
   if (document.readyState === 'loading') {

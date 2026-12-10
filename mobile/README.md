@@ -55,11 +55,12 @@ without browser chrome, keeps its own icon, and works offline after the first lo
   alertness in `.hfc` format), `.hfc` loading, and **Test stereo (L / R)** (880
   Hz Left-then-Right headphone check) live in it.
 - A playlist's or row's `⋯` opens a **bottom action sheet** (equalize dB,
-  starter presets, export, duplicate, move up/down, save, load, delete). Delete
-  asks for confirmation in the same sheet. Escape, the backdrop and **Cancel**
-  close it. **Equalize dB** matches desktop's ISO 61672 A-weighted RMS loudness
-  normalization across included rows, and playlist **Move up / Move down** keeps
-  active playback and the Play-All queue in sync.
+  starter presets, export, duplicate, move up/down, move to another playlist,
+  save, load, delete). Delete asks for confirmation in the same sheet. Escape,
+  the backdrop and **Cancel** close it. **Equalize dB** matches desktop's ISO
+  61672 A-weighted RMS loudness normalization across included rows, and playlist
+  **Move up / Move down** plus row **Move to playlist…** keep active playback,
+  row numbering, and the Play-All queue in sync.
 - **Reorder rows by touch:** long-press any row header (`350ms`) to lift and
   drag it to a new position (with auto-scroll near the top/dock edges), or use
   **Move up / Move down** in the row's `⋯` sheet.

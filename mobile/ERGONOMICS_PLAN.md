@@ -515,6 +515,10 @@ minimum target sizes at the listed viewports.
   `movePlaylistTo()` in `ui.js` (remapping `state.play.pi`, `state.active.pi`,
   and `state.queue`) exposed as **Move up / Move down** in the playlist `⋯`
   bottom action sheet.
+- **Cross-playlist row move (follow-up).** Added `moveRowToPlaylist()` in
+  `ui.js` and a **Move to playlist…** picker sheet in `ui-sheets.js` (disabled
+  when only one playlist exists), keeping active playback indices, row
+  numbering, and live audio engine updates in sync across both playlists.
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had
