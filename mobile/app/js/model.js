@@ -240,7 +240,8 @@
         version: 1,
         playlists: state.playlists,
         masterVol: state.masterVol,
-        chain: state.chain
+        chain: state.chain,
+        keepScreenOn: state.keepScreenOn !== false
       }));
     } catch (e) {
       /* Private mode / quota — playback still works, just no memory. */
@@ -285,7 +286,8 @@
       chain: {
         loop: !!(data.chain && data.chain.loop),
         shuffle: !!(data.chain && data.chain.shuffle)
-      }
+      },
+      keepScreenOn: data.keepScreenOn !== false
     };
   }
 

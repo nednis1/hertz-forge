@@ -40,6 +40,10 @@ without browser chrome, keeps its own icon, and works offline after the first lo
 - **Lock-screen & headphone controls:** where the browser supports the Media
   Session API, playback updates lock-screen metadata (active row, playlist, and
   app icon) and responds to play, pause, stop, previous, and next controls.
+- **Background playback & screen sleep:** playback runs a silent looped `<audio>`
+  keepalive alongside Web Audio so mobile browsers keep the audio pipeline alive
+  when backgrounded. Use **Keep screen on** in the dock `⋯` menu to choose
+  whether the screen stays awake or may sleep during playback.
 - During playback the dock **follows the playing row** into view. If you scroll
   to edit something, it leaves the page alone for a few seconds, then follows
   again on the next track.
@@ -52,8 +56,8 @@ without browser chrome, keeps its own icon, and works offline after the first lo
 - `loop`, `shuffle` and the **⋯** menu sit in the dock line above the transport;
   the menu opens **upward** from the dock. New playlist, **Starter presets**
   (Delta sleep, Theta meditation, Schumann grounding, Alpha focus, Gamma
-  alertness in `.hfc` format), `.hfc` loading, and **Test stereo (L / R)** (880
-  Hz Left-then-Right headphone check) live in it.
+  alertness in `.hfc` format), `.hfc` loading, **Test stereo (L / R)** (880 Hz
+  Left-then-Right headphone check), and **Keep screen on** live in it.
 - A playlist's or row's `⋯` opens a **bottom action sheet** (equalize dB,
   starter presets, export, duplicate, move up/down, move to another playlist,
   save, load, delete). Delete asks for confirmation in the same sheet. Escape,

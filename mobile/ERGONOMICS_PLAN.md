@@ -519,6 +519,11 @@ minimum target sizes at the listed viewports.
   `ui.js` and a **Move to playlist…** picker sheet in `ui-sheets.js` (disabled
   when only one playlist exists), keeping active playback indices, row
   numbering, and live audio engine updates in sync across both playlists.
+- **Background keepalive & Keep screen on (follow-up).** `Player` in `audio.js`
+  plays a silent looped `<audio>` keepalive while active; the dock `⋯` menu now
+  includes a persisted **Keep screen on** toggle, and `ui-playback.js` notifies
+  `AndroidBridge.setPlaybackState` / `setKeepScreenOn` when running inside the
+  Android APK.
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had

@@ -11,6 +11,45 @@
   var pendingUpdate = -1;
   var wakeLock = null;
   var lastMediaKey = '';
+  var lastNativeKey = '';
+
+  /* ── native Android Foreground Service bridge ────────────── */
+
+  function syncAndroidPlayback() {
+    var bridge = global.AndroidBridge;
+    if (!bridge || typeof bridge.setPlaybackState !== 'function') return;
+    var state = U.state;
+    var active = !!(state.play && !state.paused);
+    var title = 'Hertz Forge';
+    var subtitle = '';
+
+    if (active) {
+      var pl = state.playlists[state.play.pi];
+      if (pl) {
+        var ri = state.active.pi === state.play.pi ? state.active.ri : -1;
+        var row = ri >= 0 ? pl.rows[ri] : null;
+        title = row ? (row.name || ('Row ' + (ri + 1))) : pl.name;
+        subtitle = row ? (pl.name + ' · ' + U.rowSummary(row)) : pl.name;
+      }
+    }
+
+    var key = (active ? '1' : '0') + '\n' + title + '\n' + subtitle;
+    if (key === lastNativeKey) return;
+    lastNativeKey = key;
+    try {
+      bridge.setPlaybackState(active, title, subtitle);
+    } catch (e) {
+      /* native bridge call is optional */
+    }
+  }
+
+  function syncAndroidKeepScreen() {
+    var bridge = global.AndroidBridge;
+    if (!bridge || typeof bridge.setKeepScreenOn !== 'function') return;
+    try {
+      bridge.setKeepScreenOn(U.state.keepScreenOn !== false);
+    } catch (e) { /* ignore */ }
+  }
 
   /* ── media session (lock-screen / headphone controls) ────── */
 
@@ -42,6 +81,7 @@
   }
 
   function syncMediaSession() {
+    syncAndroidPlayback();
     if (!('mediaSession' in navigator)) return;
     var ms = navigator.mediaSession;
     var state = U.state;
@@ -391,6 +431,10 @@
   /* ── wake lock ───────────────────────────────────────────── */
 
   async function requestWakeLock() {
+    if (U.state.keepScreenOn === false) {
+      releaseWakeLock();
+      return;
+    }
     try {
       if ('wakeLock' in navigator) {
         wakeLock = await navigator.wakeLock.request('screen');
@@ -426,4 +470,5 @@
   U.releaseWakeLock = releaseWakeLock;
   U.bindMediaSession = bindMediaSession;
   U.syncMediaSession = syncMediaSession;
+  U.syncAndroidKeepScreen = syncAndroidKeepScreen;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

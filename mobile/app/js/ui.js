@@ -12,6 +12,7 @@
     playlists: [],
     masterVol: 50,
     chain: { loop: false, shuffle: false },
+    keepScreenOn: true,
     play: null,              /* { pi, mode } */
     queue: [],
     queuePos: 0,
@@ -73,7 +74,12 @@
   }
 
   function saveNow() {
-    M.saveState({ playlists: state.playlists, masterVol: state.masterVol, chain: state.chain });
+    M.saveState({
+      playlists: state.playlists,
+      masterVol: state.masterVol,
+      chain: state.chain,
+      keepScreenOn: state.keepScreenOn !== false
+    });
   }
 
   function buzz(ms) {
@@ -626,6 +632,24 @@
     saveSoon();
   }
 
+  function syncKeepScreenUI() {
+    var on = state.keepScreenOn !== false;
+    if (els.keepScreenBtn) els.keepScreenBtn.setAttribute('aria-checked', on ? 'true' : 'false');
+    if (els.keepScreenLabel) els.keepScreenLabel.textContent = 'Keep screen on: ' + (on ? 'On' : 'Off');
+    if (U.syncAndroidKeepScreen) U.syncAndroidKeepScreen();
+  }
+
+  function toggleKeepScreen() {
+    state.keepScreenOn = !(state.keepScreenOn !== false);
+    syncKeepScreenUI();
+    if (state.play && !state.paused) {
+      if (state.keepScreenOn) U.requestWakeLock();
+      else U.releaseWakeLock();
+    }
+    saveSoon();
+    setStatus(state.keepScreenOn ? 'Screen stays on during playback' : 'Screen may sleep during playback');
+  }
+
   function toggleChain(key) {
     state.chain[key] = !state.chain[key];
     U.setToggle(key === 'loop' ? els.chainLoop : els.chainShuffle, state.chain[key]);
@@ -694,6 +718,13 @@
         setMenuOpen(false);
         buzz(6);
         U.testStereo();
+      });
+    }
+    if (els.keepScreenBtn) {
+      els.keepScreenBtn.addEventListener('click', function () {
+        setMenuOpen(false);
+        buzz(6);
+        toggleKeepScreen();
       });
     }
     els.file.addEventListener('change', U.onFiles);
@@ -781,6 +812,8 @@
     els.presetsBtn = $('btnPresets');
     els.importBtn = $('btnImport');
     els.testStereoBtn = $('btnTestStereo');
+    els.keepScreenBtn = $('btnKeepScreen');
+    els.keepScreenLabel = $('keepScreenLabel');
     els.file = $('fileInput');
     els.sheetWrap = $('sheetWrap');
     els.sheet = $('sheet');
@@ -794,6 +827,7 @@
       state.playlists = saved.playlists;
       state.masterVol = saved.masterVol;
       state.chain = saved.chain;
+      state.keepScreenOn = saved.keepScreenOn !== false;
     }
     if (!state.playlists.length) {
       state.playlists.push(M.newPlaylist('Playlist 1'));
@@ -802,6 +836,7 @@
 
     player.setVolume(state.masterVol / 100);
     bind();
+    syncKeepScreenUI();
     U.renderAll();
     registerServiceWorker();
 

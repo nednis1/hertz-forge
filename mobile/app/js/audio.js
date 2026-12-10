@@ -90,7 +90,63 @@
     this._blocks = 0;
     this._done = true;
     this._testingStereo = false;
+    this._keepAlive = null;
   }
+
+  var silentWavUrl = null;
+  function getSilentWavUrl() {
+    if (silentWavUrl) return silentWavUrl;
+    var sr = 8000;
+    var frames = sr;
+    var ab = new ArrayBuffer(44 + frames * 2);
+    var view = new DataView(ab);
+    function str(off, s) {
+      for (var i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i));
+    }
+    str(0, 'RIFF');
+    view.setUint32(4, 36 + frames * 2, true);
+    str(8, 'WAVE');
+    str(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    str(36, 'data');
+    view.setUint32(40, frames * 2, true);
+    silentWavUrl = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
+    return silentWavUrl;
+  }
+
+  /* Keep an HTMLAudioElement playing silent PCM alongside Web Audio so
+     mobile browsers treat playback as active media when backgrounded. */
+  Player.prototype._startKeepAlive = function () {
+    if (typeof global.Audio !== 'function' || typeof URL === 'undefined' || !URL.createObjectURL) return;
+    try {
+      if (!this._keepAlive) {
+        var a = new global.Audio(getSilentWavUrl());
+        a.loop = true;
+        a.preload = 'auto';
+        a.playsInline = true;
+        a.setAttribute('playsinline', '');
+        a.volume = 0.001;
+        this._keepAlive = a;
+      }
+      var p = this._keepAlive.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) {
+      /* keepalive is best-effort */
+    }
+  };
+
+  Player.prototype._stopKeepAlive = function () {
+    if (!this._keepAlive) return;
+    try {
+      this._keepAlive.pause();
+    } catch (e) { /* ignore */ }
+  };
 
   Player.prototype.supported = function () {
     return !!(global.AudioContext || global.webkitAudioContext);
@@ -173,6 +229,7 @@
     if (this.ctx.state !== 'running') await this.ctx.resume();
     this.playing = true;
     this.paused = false;
+    this._startKeepAlive();
   };
 
   /* Suspend the whole context: the DSP clock stops and the exact playhead
@@ -185,6 +242,7 @@
       return false;
     }
     this.paused = true;
+    this._stopKeepAlive();
     return true;
   };
 
@@ -196,6 +254,7 @@
       return false;
     }
     this.paused = false;
+    this._startKeepAlive();
     return true;
   };
 
@@ -216,6 +275,7 @@
     this.paused = false;
     this._done = true;
     this.rows = [];
+    this._stopKeepAlive();
     if (this.node && this.mode === 'worklet') {
       this.node.port.postMessage({ type: 'load', rows: [], opts: {} });
     } else if (this.runner) {

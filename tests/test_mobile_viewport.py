@@ -597,3 +597,61 @@ def test_mobile_move_row_across_playlists(browser, mobile_server_url):
         assert not errors, f"Runtime errors during cross-playlist row move: {errors}"
     finally:
         context.close()
+
+
+def test_mobile_keep_screen_on_toggle_and_android_bridge(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 320, "height": 568}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.add_init_script(
+        """(() => {
+          window.__bridgeCalls = { playback: [], keepScreen: [] };
+          window.AndroidBridge = {
+            setPlaybackState(playing, title, sub) {
+              window.__bridgeCalls.playback.push({ playing, title, sub });
+            },
+            setKeepScreenOn(on) {
+              window.__bridgeCalls.keepScreen.push(on);
+            },
+          };
+        })();"""
+    )
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        # Initial load syncs keepScreenOn=true to AndroidBridge
+        initial_calls = page.evaluate("() => window.__bridgeCalls.keepScreen")
+        assert initial_calls[-1] is True
+
+        # Toggle Keep screen on off via the dock menu
+        page.locator("#btnMenu").click()
+        assert page.locator("#btnKeepScreen").get_attribute("aria-checked") == "true"
+        overflow = page.evaluate(
+            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
+        )
+        assert overflow["sw"] <= overflow["iw"], f"Menu overflow at 320px: {overflow}"
+
+        page.locator("#btnKeepScreen").click()
+        assert page.locator("#btnKeepScreen").get_attribute("aria-checked") == "false"
+        assert "Off" in page.locator("#keepScreenLabel").inner_text()
+
+        # Verify AndroidBridge receives keepScreenOn=false and playback state updates
+        res = page.evaluate(
+            """() => {
+              window.HFUI.state.play = { pi: 0, mode: 'single' };
+              window.HFUI.state.active = { pi: 0, ri: 0 };
+              window.HFUI.state.paused = false;
+              window.HFUI.syncMediaSession();
+              window.HFUI.state.play = null;
+              window.HFUI.syncMediaSession();
+              return window.__bridgeCalls;
+            }"""
+        )
+        assert res["keepScreen"][-1] is False
+        assert any(c["playing"] is True and "Playlist 1" in c["sub"] for c in res["playback"])
+        assert res["playback"][-1]["playing"] is False
+        assert not errors, f"Runtime errors during keep-screen/bridge test: {errors}"
+    finally:
+        context.close()
