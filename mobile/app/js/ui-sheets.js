@@ -48,6 +48,8 @@
         sheetAction('pl-preset', 'Add starter preset', '', false, 'sparkles') +
         sheetAction('pl-wav', 'Export WAV', '', false, 'export') +
         sheetAction('pl-dup', 'Duplicate playlist', '', false, 'copy') +
+        sheetAction('pl-up', 'Move up', '', pi === 0, 'up') +
+        sheetAction('pl-down', 'Move down', '', pi === U.state.playlists.length - 1, 'down') +
         sheetAction('pl-load', 'Load .hfc into this playlist', '', false, 'import') +
         '<div class="sheet-sep" aria-hidden="true"></div>' +
         sheetAction('pl-del', 'Delete playlist', 'danger', false, 'trash');
@@ -255,6 +257,12 @@
         break;
       case 'pl-dup':
         U.duplicatePlaylist(pi);
+        break;
+      case 'pl-up':
+        U.movePlaylist(pi, -1);
+        break;
+      case 'pl-down':
+        U.movePlaylist(pi, 1);
         break;
       case 'pl-del':
         confirmDelete('pl', pi, 0);

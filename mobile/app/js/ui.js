@@ -350,6 +350,39 @@
     setStatus('Duplicated ' + src.name);
   }
 
+  function remapIndex(idx, fromIdx, toIdx) {
+    if (idx < 0) return idx;
+    if (idx === fromIdx) return toIdx;
+    if (fromIdx < idx && idx <= toIdx) return idx - 1;
+    if (toIdx <= idx && idx < fromIdx) return idx + 1;
+    return idx;
+  }
+
+  function movePlaylist(pi, delta) {
+    movePlaylistTo(pi, pi + delta);
+  }
+
+  function movePlaylistTo(fromPi, toPi) {
+    if (fromPi < 0 || fromPi >= state.playlists.length) return;
+    if (toPi < 0 || toPi >= state.playlists.length || toPi === fromPi) return;
+    var item = state.playlists.splice(fromPi, 1)[0];
+    state.playlists.splice(toPi, 0, item);
+    if (state.play) {
+      state.play.pi = remapIndex(state.play.pi, fromPi, toPi);
+    }
+    if (state.active.pi >= 0) {
+      state.active.pi = remapIndex(state.active.pi, fromPi, toPi);
+    }
+    if (state.queue.length) {
+      state.queue = state.queue.map(function (q) {
+        return remapIndex(q, fromPi, toPi);
+      });
+    }
+    saveNow();
+    U.renderAll();
+    if (U.syncMediaSession) U.syncMediaSession();
+  }
+
   function dropPlaylist(pi) {
     var pl = state.playlists[pi];
     if (!pl) return;
@@ -766,6 +799,8 @@
   U.buzz = buzz;
   U.effectiveCarrier = effectiveCarrier;
   U.duplicatePlaylist = duplicatePlaylist;
+  U.movePlaylist = movePlaylist;
+  U.movePlaylistTo = movePlaylistTo;
   U.dropPlaylist = dropPlaylist;
   U.equalizePlaylist = equalizePlaylist;
   U.addPresetRow = addPresetRow;

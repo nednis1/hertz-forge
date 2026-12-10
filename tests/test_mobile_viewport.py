@@ -466,3 +466,74 @@ def test_mobile_test_stereo_headphone_check(browser, mobile_server_url):
         assert not errors, f"Runtime errors during Test Stereo: {errors}"
     finally:
         context.close()
+
+
+def test_mobile_playlist_reorder_keeps_playback_in_sync(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 320, "height": 568}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        # Add a second playlist so we have Playlist 1 and Playlist 2
+        page.locator("#btnMenu").click()
+        page.locator("#btnAdd").click()
+        assert page.locator("section.pl").count() == 2
+
+        # Simulate active Play-All playback on Playlist 1 (index 0) with queue [0, 1]
+        page.evaluate(
+            """() => {
+              window.HFUI.state.play = { pi: 0, mode: 'all' };
+              window.HFUI.state.active = { pi: 0, ri: 0 };
+              window.HFUI.state.queue = [0, 1];
+              window.HFUI.state.queuePos = 0;
+            }"""
+        )
+
+        # Open Playlist 1 sheet: Move up disabled, Move down enabled
+        page.locator('section.pl[data-pi="0"] [data-act="pl-more"]').click()
+        assert page.locator('[data-sheet-act="pl-up"]').is_disabled()
+        assert page.locator('[data-sheet-act="pl-down"]').is_enabled()
+        page.locator('[data-sheet-act="pl-down"]').click()
+
+        after_down = page.evaluate(
+            """() => ({
+              names: window.HFUI.state.playlists.map((p) => p.name),
+              playPi: window.HFUI.state.play.pi,
+              activePi: window.HFUI.state.active.pi,
+              queue: window.HFUI.state.queue,
+            })"""
+        )
+        assert after_down["names"] == ["Playlist 2", "Playlist 1"]
+        assert after_down["playPi"] == 1
+        assert after_down["activePi"] == 1
+        assert after_down["queue"] == [1, 0]
+
+        # Move Playlist 1 back up via its sheet (now at index 1)
+        page.locator('section.pl[data-pi="1"] [data-act="pl-more"]').click()
+        assert page.locator('[data-sheet-act="pl-up"]').is_enabled()
+        assert page.locator('[data-sheet-act="pl-down"]').is_disabled()
+        page.locator('[data-sheet-act="pl-up"]').click()
+
+        after_up = page.evaluate(
+            """() => ({
+              names: window.HFUI.state.playlists.map((p) => p.name),
+              playPi: window.HFUI.state.play.pi,
+              activePi: window.HFUI.state.active.pi,
+              queue: window.HFUI.state.queue,
+            })"""
+        )
+        assert after_up["names"] == ["Playlist 1", "Playlist 2"]
+        assert after_up["playPi"] == 0
+        assert after_up["activePi"] == 0
+        assert after_up["queue"] == [0, 1]
+
+        overflow = page.evaluate(
+            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
+        )
+        assert overflow["sw"] <= overflow["iw"]
+        assert not errors, f"Runtime errors during playlist reorder: {errors}"
+    finally:
+        context.close()

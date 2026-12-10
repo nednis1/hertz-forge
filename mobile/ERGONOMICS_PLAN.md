@@ -511,6 +511,10 @@ minimum target sizes at the listed viewports.
   plays a 0.25 s Left → 0.15 s gap → 0.25 s Right 880 Hz stereo `AudioBuffer`
   (matching desktop `test_device_stereo`), wired to **Test stereo (L / R)** in
   the dock `⋯` menu.
+- **Playlist reordering (follow-up).** Added `movePlaylist()` /
+  `movePlaylistTo()` in `ui.js` (remapping `state.play.pi`, `state.active.pi`,
+  and `state.queue`) exposed as **Move up / Move down** in the playlist `⋯`
+  bottom action sheet.
 - **Delivery (6.5).** `CACHE` bumped to `hertz-forge-v7` (v6 shipped first, then
   a precache gap was found: `js/processor.js` — needed to build the AudioWorklet
   — was only cached after a successful online play, so a first play offline had
