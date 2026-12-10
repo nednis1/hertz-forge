@@ -89,6 +89,7 @@
     this.paused = false;
     this._blocks = 0;
     this._done = true;
+    this._testingStereo = false;
   }
 
   Player.prototype.supported = function () {
@@ -228,6 +229,69 @@
   Player.prototype.setVolume = function (v) {
     this.volume = Math.max(0, Math.min(1, v));
     if (this.gain) this.gain.gain.value = this.volume;
+  };
+
+  /* Left-then-Right 880 Hz headphone check (matches hertz_forge/audio.py::test_device_stereo). */
+  Player.prototype.testStereo = async function (onStep) {
+    if (this._testingStereo) return false;
+    var Ctx = global.AudioContext || global.webkitAudioContext;
+    if (!Ctx) throw new Error('Web Audio is not available in this browser.');
+
+    if (!this.ctx) {
+      this.ctx = new Ctx({ latencyHint: 'playback' });
+      this.gain = this.ctx.createGain();
+      this.gain.gain.value = this.volume;
+      this.gain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') {
+      await this.ctx.resume();
+    }
+
+    var sr = this.ctx.sampleRate || 44100;
+    var toneFrames = Math.floor(sr * 0.25);
+    var gapFrames = Math.floor(sr * 0.15);
+    var totalFrames = toneFrames + gapFrames + toneFrames;
+    var buf = this.ctx.createBuffer(2, totalFrames, sr);
+    var chL = buf.getChannelData(0);
+    var chR = buf.getChannelData(1);
+    var omega = (2 * Math.PI * 880) / sr;
+
+    for (var i = 0; i < toneFrames; i++) {
+      var sample = Math.sin(omega * i) * 0.4;
+      chL[i] = sample;
+      chR[toneFrames + gapFrames + i] = sample;
+    }
+
+    this._testingStereo = true;
+    var self = this;
+    var src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.ctx.destination);
+
+    return new Promise(function (resolve) {
+      var finished = false;
+      var rightTimer = setTimeout(function () {
+        if (!finished && onStep) onStep('right');
+      }, 400);
+      var guardTimer = setTimeout(finish, 900);
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(rightTimer);
+        clearTimeout(guardTimer);
+        self._testingStereo = false;
+        if (!self.playing && self.ctx && self.ctx.state === 'running') {
+          self.ctx.suspend().catch(function () {});
+        }
+        if (onStep) onStep('done');
+        resolve(true);
+      }
+
+      src.onended = finish;
+      if (onStep) onStep('left');
+      src.start();
+    });
   };
 
   /* ── offline render to WAV ────────────────────────────────── */

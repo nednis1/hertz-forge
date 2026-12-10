@@ -387,3 +387,82 @@ def test_mobile_equalize_db_sheet_action(browser, mobile_server_url):
         assert not errors, f"Runtime errors during Equalize dB: {errors}"
     finally:
         context.close()
+
+
+def test_mobile_test_stereo_headphone_check(browser, mobile_server_url):
+    context = browser.new_context(viewport={"width": 320, "height": 568}, has_touch=True, is_mobile=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda err: errors.append(str(err)))
+    page.on(
+        "console",
+        lambda msg: errors.append(f"console.error: {msg.text}") if msg.type == "error" else None,
+    )
+    # Capture the AudioBuffer passed to AudioBufferSourceNode so we verify L-then-R separation.
+    page.add_init_script(
+        """(() => {
+          window.__stereoCheck = null;
+          const OrigCtx = window.AudioContext || window.webkitAudioContext;
+          if (!OrigCtx) return;
+          const origCreate = OrigCtx.prototype.createBufferSource;
+          OrigCtx.prototype.createBufferSource = function () {
+            const src = origCreate.call(this);
+            const origStart = src.start.bind(src);
+            src.start = function (...args) {
+              const b = src.buffer;
+              if (b && b.numberOfChannels === 2) {
+                const sr = b.sampleRate;
+                const l = b.getChannelData(0);
+                const r = b.getChannelData(1);
+                const t1 = Math.floor(sr * 0.25);
+                const gap = Math.floor(sr * 0.15);
+                let lFirst = 0, rFirst = 0, lLast = 0, rLast = 0;
+                for (let i = 0; i < t1; i++) {
+                  lFirst = Math.max(lFirst, Math.abs(l[i]));
+                  rFirst = Math.max(rFirst, Math.abs(r[i]));
+                }
+                for (let i = t1 + gap; i < b.length; i++) {
+                  lLast = Math.max(lLast, Math.abs(l[i]));
+                  rLast = Math.max(rLast, Math.abs(r[i]));
+                }
+                window.__stereoCheck = {
+                  channels: b.numberOfChannels,
+                  dur: b.length / sr,
+                  lFirst,
+                  rFirst,
+                  lLast,
+                  rLast,
+                };
+              }
+              return origStart(...args);
+            };
+            return src;
+          };
+        })();"""
+    )
+    try:
+        page.goto(mobile_server_url, wait_until="networkidle")
+        page.wait_for_selector("section.pl article.row")
+
+        page.locator("#btnMenu").click()
+        assert page.locator("#btnTestStereo").is_visible()
+        overflow = page.evaluate(
+            "() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })"
+        )
+        assert overflow["sw"] <= overflow["iw"], f"Menu overflow at 320px: {overflow}"
+
+        page.locator("#btnTestStereo").click()
+        page.wait_for_function(
+            "() => document.getElementById('dockInfo').textContent.includes('Stereo test done')",
+            timeout=3000,
+        )
+
+        check = page.evaluate("() => window.__stereoCheck")
+        assert check is not None
+        assert check["channels"] == 2
+        assert 0.60 <= check["dur"] <= 0.70
+        assert check["lFirst"] > 0.35 and check["rFirst"] == 0.0
+        assert check["lLast"] == 0.0 and check["rLast"] > 0.35
+        assert not errors, f"Runtime errors during Test Stereo: {errors}"
+    finally:
+        context.close()

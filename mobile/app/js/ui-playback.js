@@ -372,6 +372,22 @@
     U.setStatus('Finished');
   }
 
+  async function testStereo() {
+    if (!U.player.supported()) {
+      U.setStatus('This browser has no Web Audio support — stereo test unavailable.', 'error');
+      return;
+    }
+    try {
+      await U.player.testStereo(function (step) {
+        if (step === 'left') U.setStatus('Testing stereo · Left…', 'busy');
+        else if (step === 'right') U.setStatus('Testing stereo · Right…', 'busy');
+        else if (step === 'done') U.setStatus('Stereo test done', 'ok');
+      });
+    } catch (err) {
+      U.setStatus('Stereo test failed: ' + err.message, 'error');
+    }
+  }
+
   /* ── wake lock ───────────────────────────────────────────── */
 
   async function requestWakeLock() {
@@ -405,6 +421,7 @@
   U.stepPlaylist = stepPlaylist;
   U.onStatus = onStatus;
   U.onFinished = onFinished;
+  U.testStereo = testStereo;
   U.requestWakeLock = requestWakeLock;
   U.releaseWakeLock = releaseWakeLock;
   U.bindMediaSession = bindMediaSession;

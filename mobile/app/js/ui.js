@@ -633,6 +633,13 @@
       setMenuOpen(false);
       U.beginImport(state.playlists.length - 1);
     });
+    if (els.testStereoBtn) {
+      els.testStereoBtn.addEventListener('click', function () {
+        setMenuOpen(false);
+        buzz(6);
+        U.testStereo();
+      });
+    }
     els.file.addEventListener('change', U.onFiles);
     els.sheetWrap.addEventListener('click', U.onSheetClick);
 
@@ -717,6 +724,7 @@
     els.add = $('btnAdd');
     els.presetsBtn = $('btnPresets');
     els.importBtn = $('btnImport');
+    els.testStereoBtn = $('btnTestStereo');
     els.file = $('fileInput');
     els.sheetWrap = $('sheetWrap');
     els.sheet = $('sheet');

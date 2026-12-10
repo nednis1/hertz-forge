@@ -52,7 +52,8 @@ without browser chrome, keeps its own icon, and works offline after the first lo
 - `loop`, `shuffle` and the **⋯** menu sit in the dock line above the transport;
   the menu opens **upward** from the dock. New playlist, **Starter presets**
   (Delta sleep, Theta meditation, Schumann grounding, Alpha focus, Gamma
-  alertness in `.hfc` format), and `.hfc` loading live in it.
+  alertness in `.hfc` format), `.hfc` loading, and **Test stereo (L / R)** (880
+  Hz Left-then-Right headphone check) live in it.
 - A playlist's or row's `⋯` opens a **bottom action sheet** (equalize dB,
   starter presets, export, duplicate, move, save, load, delete). Delete asks
   for confirmation in the same sheet. Escape, the backdrop and **Cancel** close
