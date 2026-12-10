@@ -1,10 +1,16 @@
 package com.hertzforge.playlist;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.res.AssetManager;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Base64;
@@ -44,6 +50,18 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private AssetServer server;
+    private boolean notifPermRequested = false;
+
+    private final BroadcastReceiver stopReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (web != null) {
+                web.evaluateJavascript(
+                        "if (window.HFUI && window.HFUI.stopPlayback) window.HFUI.stopPlayback(false);",
+                        null);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,6 +87,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(web);
 
+        IntentFilter filter = new IntentFilter(PlaybackService.BROADCAST_STOP);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(stopReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(stopReceiver, filter);
+        }
+
         try {
             server = new AssetServer(getAssets());
             server.start();
@@ -80,6 +105,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        try {
+            unregisterReceiver(stopReceiver);
+        } catch (IllegalArgumentException ignored) {
+        }
+        stopService(new Intent(this, PlaybackService.class));
         if (server != null) server.stop();
         if (web != null) web.destroy();
         super.onDestroy();
@@ -114,6 +144,41 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 toast("Save failed: " + e.getMessage());
             }
+        }
+
+        @JavascriptInterface
+        public void setKeepScreenOn(boolean on) {
+            runOnUiThread(() -> {
+                if (on) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setPlaybackState(boolean playing, String title, String subtitle) {
+            runOnUiThread(() -> {
+                if (playing) {
+                    if (Build.VERSION.SDK_INT >= 33 && !notifPermRequested
+                            && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                                    != PackageManager.PERMISSION_GRANTED) {
+                        notifPermRequested = true;
+                        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 101);
+                    }
+                    Intent svc = new Intent(MainActivity.this, PlaybackService.class);
+                    svc.setAction(PlaybackService.ACTION_START);
+                    svc.putExtra(PlaybackService.EXTRA_TITLE, title);
+                    svc.putExtra(PlaybackService.EXTRA_SUBTITLE, subtitle);
+                    try {
+                        startForegroundService(svc);
+                    } catch (RuntimeException ignored) {
+                    }
+                } else {
+                    stopService(new Intent(MainActivity.this, PlaybackService.class));
+                }
+            });
         }
 
         private void toast(String message) {

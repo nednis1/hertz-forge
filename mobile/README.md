@@ -127,8 +127,12 @@ bash mobile/android/build.sh      # -> mobile/build/hertz-forge-playlist.apk
 
 The script uses the Android SDK command-line tools (no Gradle, no Android Studio)
 and defaults to `<repo>/.android-sdk`; set `HF_SDK` to a space-free SDK path if it
-lives elsewhere. `mobile/android/src/` holds the Java WebView shell and
-`AndroidManifest.xml`; intermediates go to `mobile/android/build/`.
+lives elsewhere. `mobile/android/src/` holds the Java WebView shell
+(`MainActivity.java`), the `mediaPlayback` Foreground Service
+(`PlaybackService.java`, which holds a `PARTIAL_WAKE_LOCK` and shows a playback
+notification with a **Stop** action so Android does not kill audio when the
+screen locks), and `AndroidManifest.xml`; intermediates go to
+`mobile/android/build/`.
 
 With Capacitor instead:
 
